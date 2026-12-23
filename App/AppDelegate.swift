@@ -69,6 +69,13 @@ enum SelfCheck {
                 }
             }
         }
+        if mode == "mix" {
+            // Прыжок к концу: за 15 секунд до конца должна вступить следующая песня.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 19) { Player.shared.seek(Player.shared.duration - 22) }
+            for t in stride(from: 21.0, through: 54.0, by: 1.5) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + t) { let p = Player.shared; NSLog("FAZCHECK mix t=%.1f song=%@ pos=%.1f dur=%.1f vol=%@", t, p.song?.title ?? "-", p.position, p.duration, p.volumes) }
+            }
+        }
         for t in stride(from: 5.0, through: 35.0, by: 5.0) {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) {
                 let p = Player.shared

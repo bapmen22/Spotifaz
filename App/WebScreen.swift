@@ -80,6 +80,7 @@ final class WebScreen: UIViewController, WKScriptMessageHandlerWithReply, WKNavi
         case "resume": player.resume()
         case "pause": player.pause()
         case "stop": player.stop()
+        case "fade": player.fade = min(30, max(0, (m["v"] as? NSNumber)?.doubleValue ?? 15))
         case "seek": player.seek((m["t"] as? NSNumber)?.doubleValue ?? 0)
         case "sync": player.tell()
         default: replyHandler(nil, "unknown"); return

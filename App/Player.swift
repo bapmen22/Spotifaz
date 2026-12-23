@@ -15,6 +15,21 @@ struct Song: Codable {
     var raw: String
 }
 
+/// Одна песня со своим плеером. Во время перехода их две: старая затихает, новая нарастает.
+final class Deck {
+    let player = AVPlayer()
+    var key: String?
+    var statusWatch: NSKeyValueObservation?
+    var controlWatch: NSKeyValueObservation?
+    var clock: Any?
+    func close() {
+        if let clock { player.removeTimeObserver(clock) }
+        clock = nil; statusWatch = nil; controlWatch = nil
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+    }
+}
+
 /// Весь звук программы. Работает и без открытого окна: с экрана блокировки и из виджета. Используется только из главного потока.
 final class Player: NSObject {
     static let shared = Player()
@@ -32,9 +47,18 @@ final class Player: NSObject {
     private var wantsPlay = false
     private var failures = 0
     private var cut = false
-    private let player = AVPlayer()
-    private var statusWatch: NSKeyValueObservation?
-    private var controlWatch: NSKeyValueObservation?
+    private var deck = Deck()
+    private var player: AVPlayer { deck.player }
+    /// Следующая песня, загруженная заранее, и прошлая, которая ещё затихает.
+    private var ready: Deck?
+    private var tail: Deck?
+    private var mixer: Timer?
+    private var mixed = 0.0
+    private var mixLength = 0.0
+    /// Сколько секунд песни перекрываются, 0 выключает переход.
+    var fade: Double = UserDefaults.standard.object(forKey: "fade") as? Double ?? 15 {
+        didSet { UserDefaults.standard.set(fade, forKey: "fade") }
+    }
     private var artwork: (key: String, item: MPMediaItemArtwork)?
     private var tint: [String: [Double]] = [:]
 
@@ -65,9 +89,6 @@ final class Player: NSObject {
         if let data = try? Data(contentsOf: Player.file), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             queue = saved.queue; index = saved.index; recents = saved.recents
         }
-        player.automaticallyWaitsToMinimizeStalling = true
-        controlWatch = player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in DispatchQueue.main.async { self?.changed() } }
-        player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.tell() }
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(ended(_:)), name: .AVPlayerItemDidPlayToEndTime, object: nil)
         center.addObserver(self, selector: #selector(broke(_:)), name: .AVPlayerItemFailedToPlayToEndTime, object: nil)
@@ -88,23 +109,42 @@ final class Player: NSObject {
         guard let song, let text = song.url, let url = URL(string: text) else { return }
         wantsPlay = true
         loaded = song.key
+        cutMix()
+        deck.close()
+        deck = open(song, url)
+        session()
+        player.play()
+        started(song)
+    }
+
+    private func open(_ song: Song, _ url: URL) -> Deck {
+        let d = Deck()
+        d.key = song.key
         let asset = AVURLAsset(url: url, options: [AVURLAssetOverrideMIMETypeKey: "audio/mpeg"])
         let item = AVPlayerItem(asset: asset)
-        statusWatch = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+        d.statusWatch = item.observe(\.status, options: [.new]) { [weak self, weak d] item, _ in
             DispatchQueue.main.async {
-                guard let self, self.player.currentItem === item else { return }
+                guard let self, let d, self.deck === d, d.player.currentItem === item else { return }
                 if item.status == .failed { self.failed() } else if item.status == .readyToPlay { self.failures = 0; self.changed() }
             }
         }
-        asset.loadTracks(withMediaType: .audio) { [weak self, weak item] tracks, _ in
+        asset.loadTracks(withMediaType: .audio) { [weak self, weak item, weak d] tracks, _ in
             DispatchQueue.main.async {
                 guard let item, let track = tracks?.first else { return }
-                BeatTap.attach(to: item, track: track) { self?.beat() }
+                BeatTap.attach(to: item, track: track) { if let self, let d, self.deck === d { self.beat() } }
             }
         }
-        session()
-        player.replaceCurrentItem(with: item)
-        player.play()
+        d.controlWatch = d.player.observe(\.timeControlStatus, options: [.new]) { [weak self, weak d] _, _ in
+            DispatchQueue.main.async { if let self, let d, self.deck === d { self.changed() } }
+        }
+        d.clock = d.player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self, weak d] _ in
+            if let self, let d, self.deck === d { self.tell(); self.watchEnd() }
+        }
+        d.player.replaceCurrentItem(with: item)
+        return d
+    }
+
+    private func started(_ song: Song) {
         recents.removeAll { $0.key == song.key }
         recents.insert(song, at: 0)
         recents = Array(recents.prefix(9))
@@ -112,6 +152,57 @@ final class Player: NSObject {
         loadArt(song)
         fillTiles()
         changed()
+    }
+
+    // MARK: Плавный переход
+
+    /// Незадолго до конца загружаем следующую песню, а за fade секунд до конца включаем её поверх текущей.
+    private func watchEnd() {
+        guard fade > 0, wantsPlay, !repeatOne, tail == nil, player.timeControlStatus == .playing, queue.indices.contains(index + 1),
+              let total = player.currentItem?.duration.seconds, total.isFinite, total > 20 else { return }
+        let song = queue[index + 1]
+        guard let text = song.url, let url = URL(string: text) else { return }
+        let length = min(fade, total / 3, song.duration > 0 ? song.duration / 3 : fade), left = total - position
+        guard left > 1.5, left < length + 12 else { return }
+        if ready?.key != song.key { ready?.close(); ready = open(song, url) }
+        guard left <= length, let next = ready, next.player.currentItem?.status == .readyToPlay else { return }
+        ready = nil
+        tail = deck
+        deck = next
+        index += 1
+        loaded = song.key
+        mixed = 0
+        mixLength = 0
+        player.volume = 0
+        player.play()
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.mix() }
+        RunLoop.main.add(timer, forMode: .common)
+        mixer = timer
+        started(song)
+    }
+
+    private func mix() {
+        guard let tail else { cutMix(); return }
+        // Пока новая песня не зазвучала, старую не приглушаем.
+        guard player.timeControlStatus == .playing else { return }
+        if mixLength == 0 {
+            let total = tail.player.currentItem?.duration.seconds ?? 0, left = total - tail.player.currentTime().seconds
+            mixLength = left.isFinite ? max(0.6, min(left, fade)) : max(0.6, fade)
+        }
+        mixed += 0.05
+        let x = min(1, mixed / mixLength)
+        // Кривая держит общую громкость ровной, без провала посередине.
+        player.volume = Float(sin(x * .pi / 2))
+        tail.player.volume = Float(cos(x * .pi / 2))
+        if x >= 1 { cutMix() }
+    }
+
+    /// Конец перехода или его отмена: пауза, перемотка, другая песня.
+    private func cutMix() {
+        mixer?.invalidate(); mixer = nil
+        tail?.close(); tail = nil
+        ready?.close(); ready = nil
+        player.volume = 1
     }
 
     private func fillTiles() { for old in tiles where !FileManager.default.fileExists(atPath: Store.artURL(old.key).path) { loadArt(old) } }
@@ -134,13 +225,14 @@ final class Player: NSObject {
         changed()
     }
 
-    func pause() { wantsPlay = false; player.pause(); changed() }
+    func pause() { wantsPlay = false; cutMix(); player.pause(); changed() }
     func toggle() { wantsPlay ? pause() : resume() }
 
     /// Страница включила видео: освобождаем звук.
-    func stop() { wantsPlay = false; loaded = nil; player.replaceCurrentItem(with: nil); changed() }
+    func stop() { wantsPlay = false; loaded = nil; cutMix(); player.replaceCurrentItem(with: nil); changed() }
 
     func seek(_ seconds: Double) {
+        cutMix()
         player.seek(to: CMTime(seconds: max(0, seconds), preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             DispatchQueue.main.async { self?.emit?(["ev": "seeked"]); self?.changed() }
         }
@@ -177,7 +269,10 @@ final class Player: NSObject {
 
     @objc private func ended(_ note: Notification) {
         DispatchQueue.main.async {
-            guard let item = note.object as? AVPlayerItem, item === self.player.currentItem else { return }
+            guard let item = note.object as? AVPlayerItem else { return }
+            // Старая песня доиграла раньше, чем закончился переход: дальше новая звучит одна.
+            if let tail = self.tail, item === tail.player.currentItem { self.cutMix(); return }
+            guard item === self.player.currentItem else { return }
             if self.repeatOne { self.player.seek(to: .zero); self.player.play(); self.changed() } else { self.next() }
         }
     }
@@ -190,6 +285,7 @@ final class Player: NSObject {
         failures += 1
         wantsPlay = false
         loaded = nil
+        cutMix()
         if onScreen { emit?(["ev": "error"]) } else if failures < 4 { next() }
         changed()
     }
@@ -199,7 +295,7 @@ final class Player: NSObject {
         let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
         DispatchQueue.main.async {
             // Звонок или другая программа: после них продолжаем, если музыка играла.
-            if type == .began { self.cut = self.wantsPlay; self.wantsPlay = false; self.changed() }
+            if type == .began { self.cut = self.wantsPlay; self.wantsPlay = false; self.cutMix(); self.changed() }
             else if type == .ended, self.cut { self.cut = false; if options.contains(.shouldResume) { self.resume() } }
         }
     }
@@ -226,6 +322,8 @@ final class Player: NSObject {
     // MARK: Что показываем
 
     private(set) var beats = 0
+    /// Для проверки при сборке: громкость новой и старой песни.
+    var volumes: String { String(format: "%.2f/%.2f", player.volume, tail?.player.volume ?? 0) }
     private func beat() { beats += 1; if onScreen { emit?(["ev": "beat"]) } }
 
     func tell() {
@@ -235,7 +333,7 @@ final class Player: NSObject {
 
     private func changed() {
         // Наушники отключили: iOS сама ставит паузу.
-        if wantsPlay, player.timeControlStatus == .paused, player.currentItem?.status == .readyToPlay, position > 0.5, position < duration - 1 { wantsPlay = false }
+        if wantsPlay, player.timeControlStatus == .paused, player.currentItem?.status == .readyToPlay, position > 0.5, position < duration - 1 { wantsPlay = false; cutMix() }
         tell()
         guard let song, song.url != nil else { return }
         var info: [String: Any] = [MPMediaItemPropertyTitle: song.title, MPMediaItemPropertyArtist: song.artist, MPMediaItemPropertyPlaybackDuration: duration,
