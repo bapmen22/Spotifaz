@@ -3,7 +3,10 @@ import Foundation
 
 /// Общая папка программы и виджета. AltStore и Sideloadly меняют имя группы при подписи, поэтому берём его из профиля.
 enum Store {
-    static let folder: URL? = {
+    static let group: URL? = {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["FAZ_NOGROUP"] != nil { return nil }
+        #endif
         var names = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
         if let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"), let data = try? Data(contentsOf: url),
            let a = data.range(of: Data("<?xml".utf8)), let b = data.range(of: Data("</plist>".utf8), in: a.lowerBound..<data.endIndex),
@@ -14,21 +17,55 @@ enum Store {
         return nil
     }()
 
+    /// Общая папка, а если подпись её не дала, своя: у программы своя, у виджета своя копия.
+    static let folder: URL = {
+        if let group { return group }
+        let own = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("widget")
+        try? FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        return own
+    }()
+
+    static let port: UInt16 = 47813
+    static func allowed(_ name: String) -> Bool { name == "now.json" || name.range(of: "^art-[0-9]+\\.jpg$", options: .regularExpression) != nil }
+
+    /// Виджет без общей папки забирает свежие данные у программы. Если она спит, остаётся прошлая копия.
+    static func pull(into folder: URL) async {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 3
+        c.timeoutIntervalForResource = 5
+        let net = URLSession(configuration: c)
+        func get(_ name: String) async -> Data? {
+            guard let url = URL(string: "http://127.0.0.1:\(port)/\(name)"), let (data, answer) = try? await net.data(from: url), (answer as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+            return data
+        }
+        guard let data = await get("now.json"), let s = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
+        try? data.write(to: folder.appendingPathComponent("now.json"), options: .atomic)
+        let names = ([s.song].compactMap { $0 } + s.recents).map { artName($0.key) }
+        for name in Set(names) {
+            let file = folder.appendingPathComponent(name)
+            if !FileManager.default.fileExists(atPath: file.path), let art = await get(name) { try? art.write(to: file, options: .atomic) }
+        }
+        for old in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where old.hasPrefix("art-") && !names.contains(old) {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(old))
+        }
+    }
+
     static func loadSnapshot() -> Snapshot? {
-        guard let folder, let data = try? Data(contentsOf: folder.appendingPathComponent("now.json")) else { return nil }
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("now.json")) else { return nil }
         return try? JSONDecoder().decode(Snapshot.self, from: data)
     }
 
     static func save(_ snapshot: Snapshot) {
-        guard let folder, let data = try? JSONEncoder().encode(snapshot) else { return }
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: folder.appendingPathComponent("now.json"), options: .atomic)
     }
 
-    static func artURL(_ key: String) -> URL? {
+    static func artName(_ key: String) -> String {
         var hash: UInt64 = 5381
         for byte in key.utf8 { hash = (hash &* 33) ^ UInt64(byte) }
-        return folder?.appendingPathComponent("art-\(hash).jpg")
+        return "art-\(hash).jpg"
     }
+    static func artURL(_ key: String) -> URL { folder.appendingPathComponent(artName(key)) }
 }
 
 /// То, что виджет показывает на экране.

@@ -11,7 +11,7 @@ struct Cover: View {
         Color.white.opacity(0.14)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let key, let url = Store.artURL(key), let image = UIImage(contentsOfFile: url.path) { Image(uiImage: image).resizable().scaledToFill() }
+                if let key, let image = UIImage(contentsOfFile: Store.artURL(key).path) { Image(uiImage: image).resizable().scaledToFill() }
                 else { Image(systemName: "music.note").font(.title3).foregroundStyle(.white.opacity(0.6)) }
             }
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
@@ -115,7 +115,7 @@ struct FazView: View {
     private var empty: some View {
         VStack(spacing: 8) {
             Image("Logo").resizable().scaledToFit().frame(width: 44, height: 44)
-            Text(Store.folder == nil ? "Программа подписана без общей папки, виджет не видит песни" : "Включите песню в spotiFAZ").font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.center)
+            Text("Откройте spotiFAZ и включите песню").font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.center)
         }.padding(14)
     }
 }

@@ -110,8 +110,19 @@ final class Player: NSObject {
         recents = Array(recents.prefix(9))
         persist()
         loadArt(song)
-        for old in tiles where Store.artURL(old.key).map({ !FileManager.default.fileExists(atPath: $0.path) }) == true { loadArt(old) }
+        fillTiles()
         changed()
+    }
+
+    private func fillTiles() { for old in tiles where !FileManager.default.fileExists(atPath: Store.artURL(old.key).path) { loadArt(old) } }
+
+    /// Программу открыли: отдаём виджету прошлую песню, даже если ничего не включали.
+    func refresh() {
+        guard let song, song.url != nil else { return }
+        if tint[song.key] == nil { loadArt(song) }
+        fillTiles()
+        lastWidget = ""
+        widget()
     }
 
     func resume() {
@@ -246,7 +257,16 @@ final class Player: NSObject {
         // Просим iOS перерисовать виджет, только когда на нём правда что-то поменялось.
         let start = s.playing ? Int((s.at.timeIntervalSince1970 - s.position) / 3) : Int(s.position)
         let mark = "\(song.key)|\(s.playing)|\(start)|\(Int(s.duration))|\(s.red)|\(s.recents.map(\.key))"
-        if mark != lastWidget { lastWidget = mark; WidgetCenter.shared.reloadAllTimelines() }
+        if mark != lastWidget { lastWidget = mark; hold(); WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// После паузы iOS быстро усыпляет программу, а виджету ещё надо успеть забрать у неё данные.
+    private func hold() {
+        guard Store.group == nil, !onScreen else { return }
+        var id = UIBackgroundTaskIdentifier.invalid
+        let end = { if id != .invalid { UIApplication.shared.endBackgroundTask(id); id = .invalid } }
+        id = UIApplication.shared.beginBackgroundTask(expirationHandler: end)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: end)
     }
 
     private func loadArt(_ song: Song) {
@@ -260,7 +280,7 @@ final class Player: NSObject {
                 let w = image.size.width * scale, h = image.size.height * scale
                 image.draw(in: CGRect(x: (240 - w) / 2, y: (240 - h) / 2, width: w, height: h))
             }
-            if let file = Store.artURL(song.key) { try? small.jpegData(compressionQuality: 0.85)?.write(to: file, options: .atomic) }
+            try? small.jpegData(compressionQuality: 0.85)?.write(to: Store.artURL(song.key), options: .atomic)
             let color = Player.tint(of: small)
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -298,8 +318,8 @@ final class Player: NSObject {
     }
 
     private func clean() {
-        guard let folder = Store.folder, let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
-        let keep = Set((recents + tiles + [song].compactMap { $0 }).compactMap { Store.artURL($0.key)?.lastPathComponent })
+        guard let files = try? FileManager.default.contentsOfDirectory(at: Store.folder, includingPropertiesForKeys: nil) else { return }
+        let keep = Set((recents + tiles + [song].compactMap { $0 }).map { Store.artName($0.key) })
         for f in files where f.lastPathComponent.hasPrefix("art-") && !keep.contains(f.lastPathComponent) { try? FileManager.default.removeItem(at: f) }
     }
 
