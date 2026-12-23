@@ -48,7 +48,10 @@ final class Player: NSObject {
     /// Четыре обложки виджета: последние песни, а пока их мало, следующие из очереди.
     private var tiles: [Song] {
         var used: Set<String> = [song?.key ?? ""], list: [Song] = []
-        for s in recents + queue.dropFirst(index + 1) + queue where s.url != nil && list.count < 4 && used.insert(s.key).inserted { list.append(s) }
+        let next = Array(queue.dropFirst(index + 1))
+        for s in recents + next + queue {
+            if s.url != nil, list.count < 4, used.insert(s.key).inserted { list.append(s) }
+        }
         return list
     }
     var position: Double { let t = player.currentTime().seconds; return loaded != nil && t.isFinite ? max(0, t) : 0 }
