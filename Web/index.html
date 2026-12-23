@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>spotiFAZ</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-faz7c1e' https://www.youtube.com; style-src 'unsafe-inline'; img-src 'self' https: http: data:; media-src https: http: blob:; connect-src https: http:; worker-src blob:; frame-src https://www.youtube.com">
+<style>:root{--accent:#0067c0;--onAccent:#fff;--bg:#f3f3f3;--card:rgba(255,255,255,.7);--cardLine:rgba(0,0,0,.06);--text:#1b1b1b;--text2:#5d5d5d;--hover:rgba(0,0,0,.04);--sel:rgba(0,0,0,.06);--ctl:#fff;--ctlLine:rgba(0,0,0,.1);--ctlBottom:rgba(0,0,0,.42);--rail:rgba(0,0,0,.45);--pop:#fcfcfc;--fade:45%;color-scheme:light}
+:root.dark{--bg:#202020;--card:rgba(255,255,255,.05);--cardLine:rgba(0,0,0,.12);--text:#fff;--text2:#c8c8c8;--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.09);--ctl:rgba(255,255,255,.06);--ctlLine:rgba(255,255,255,.08);--ctlBottom:rgba(255,255,255,.54);--rail:rgba(255,255,255,.54);--pop:#2c2c2c;--fade:40%;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+.mica body{background:transparent}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:default}
+:focus-visible{outline:2px solid var(--text);outline-offset:1px}#view:focus{outline:0}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}svg .f{fill:currentColor}
+#titlebar{height:40px;flex:none;display:flex;align-items:center;gap:12px;padding-left:18px;font-size:12px;-webkit-app-region:drag}
+.logo{width:16px;height:16px;border-radius:4px;background:var(--accent)}
+#shell{flex:1;display:flex;min-height:0}
+#nav{width:264px;flex:none;padding:4px 8px 12px;overflow-y:auto;display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;gap:14px;width:100%;height:36px;padding:0 12px;border-radius:5px;text-align:left;position:relative;margin:2px 0;flex:none}
+.nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav:hover{background:var(--hover)}.nav.on{background:var(--sel)}
+.nav.on::before{content:"";position:absolute;left:0;top:10px;width:3px;height:16px;border-radius:2px;background:var(--accent)}
+.nav .pic{width:24px;height:24px;border-radius:4px;margin:0 -3px}
+.navHead{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 2px 12px;font-weight:600;min-height:44px}
+.empty{color:var(--text2);padding:4px 12px;font-size:12px;line-height:16px}
+#navFoot{margin-top:auto;padding-top:8px}
+.icon{width:36px;height:36px;border-radius:5px;display:grid;place-items:center;flex:none}.icon:hover{background:var(--hover)}.icon:active{color:var(--text2)}
+.icon:disabled,.icon.off{opacity:.4}.icon.on{color:var(--accent)}
+#lyrics{width:320px;flex:none;margin:0 8px 8px 0;border:1px solid var(--cardLine);background:var(--card);border-radius:8px;display:flex;flex-direction:column;min-height:0}
+.lyHead{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 20px}h2{font-size:14px;font-weight:600;margin:0}
+#lyBody{flex:1;overflow-y:auto;padding:12px 20px 45%;position:relative}
+.ln{display:block;width:100%;text-align:left;padding:7px 0;font:600 20px/27px "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color:var(--text2);opacity:.55;border-radius:4px;transition:opacity .2s}
+button.ln:hover{opacity:.85}.ln.now{color:var(--text);opacity:1}.ln.plain{font-size:16px;line-height:23px;font-weight:400;opacity:1;padding:2px 0;color:var(--text);user-select:text;min-height:14px}
+.note{color:var(--text2)}
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px 12px 16px;height:56px;flex:none}
+#searchForm{flex:1;max-width:480px}
+input[type=search],input[type=text],input[type=password]{width:100%;height:34px;border-radius:5px;border:1px solid var(--ctlLine);border-bottom-color:var(--ctlBottom);background:var(--ctl);padding:0 12px;outline:0;user-select:text}
+input[type=search]:focus,input[type=text]:focus,input[type=password]:focus{border-bottom:2px solid var(--accent)}::placeholder{color:var(--text2);opacity:1}
+#artist{display:flex;align-items:center;gap:12px;text-align:right;padding:4px 4px 4px 12px;border-radius:24px;max-width:280px;min-width:0}#artist:hover{background:var(--hover)}
+#artist>span:first-child{min-width:0}#artist small{display:block;font-size:12px;line-height:15px;color:var(--text2)}#artist b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pic{display:grid;place-items:center;background:var(--sel);background-size:cover;background-position:center;border-radius:4px;color:var(--text2);flex:none;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}.round{border-radius:50%}
+#artistPic{width:40px;height:40px}
+#view{flex:1;overflow-y:auto;padding:0 24px 24px 16px}
+h1{font:600 28px/36px "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:4px 0 16px}h3{font-size:14px;font-weight:600;margin:20px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.card{text-align:left;padding:10px;border-radius:8px;background:var(--card);border:1px solid var(--cardLine);min-width:0}.card:hover{background:var(--sel)}
+.card .pic{width:100%;aspect-ratio:1;border-radius:5px;margin-bottom:8px}.card b,.card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card b{font-weight:600}.card small{font-size:12px;color:var(--text2)}
+.hero{display:flex;align-items:flex-end;gap:24px;margin:0 -24px 0 -16px;padding:20px 24px 24px 16px;background:linear-gradient(color-mix(in srgb,var(--tone) var(--fade),transparent),color-mix(in srgb,var(--tone) 14%,transparent));border-top-left-radius:8px}
+.hero .pic{width:192px;height:192px;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.3)}.hero .pic svg{width:64px;height:64px}
+.hero h1{font-size:clamp(28px,4.2vw,56px);line-height:1.12;font-weight:700;margin:4px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.hero>div{min-width:0}
+.hero p{margin:0;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;align-items:center;gap:12px;margin:0 -24px 0 -16px;padding:18px 24px 14px 16px;background:linear-gradient(color-mix(in srgb,var(--tone) 14%,transparent),transparent)}
+.bigPlay,#play{border-radius:50%;background:var(--accent);color:var(--onAccent);display:grid;place-items:center}.bigPlay{width:52px;height:52px}.bigPlay svg{width:24px;height:24px}.bigPlay:hover,#play:hover{filter:brightness(1.08)}.bigPlay:disabled,#play:disabled{opacity:.4}
+.tr{display:grid;grid-template-columns:32px 40px minmax(0,5fr) minmax(0,2fr) 36px 48px 36px;gap:12px;align-items:center;height:56px;padding:0 8px;border-radius:5px;width:100%}
+.tr:hover,.tr:focus-within{background:var(--hover)}.tr.on{background:var(--sel)}.tr.on .tt{color:var(--accent)}
+.th{height:32px;color:var(--text2);font-size:12px;border-bottom:1px solid var(--ctlLine);border-radius:0;margin-bottom:6px}.th:hover{background:none}
+.num{position:relative;width:32px;height:36px;display:grid;place-items:center;color:var(--text2);border-radius:4px}.num svg{display:none;color:var(--text)}.tr:hover .num svg,.num:focus-visible svg{display:block}.tr:hover .num i,.num:focus-visible i{display:none}.num i{font-style:normal}
+.tr .pic{width:40px;height:40px}.tt,.ta,.tg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}.tt{font-weight:600}.ta{color:var(--text2);padding:0;text-align:left}.ta:hover{text-decoration:underline}.tg,.td{color:var(--text2)}.td{text-align:right;font-variant-numeric:tabular-nums}
+.tr .icon{visibility:hidden}.tr:hover .icon,.tr:focus-within .icon,.tr .icon.on{visibility:visible}
+.msg{padding:40px 0;color:var(--text2);max-width:460px}.msg b{color:var(--text);display:block;font-size:16px;margin-bottom:4px}.msg button{margin-top:14px}
+.btn,.row button{height:32px;padding:0 16px;border-radius:5px;background:var(--ctl);border:1px solid var(--ctlLine)}.btn:hover,.row button:hover{background:var(--sel)}.primary,.row .primary{background:var(--accent);color:var(--onAccent)}.primary:hover,.row .primary:hover{background:var(--accent);filter:brightness(1.08)}
+.set{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--cardLine);border-radius:5px;padding:14px 16px;margin-bottom:4px;max-width:900px}.set>div:first-child{flex:1;min-width:0}.set small{display:block;color:var(--text2);font-size:12px;line-height:16px}.set input{width:240px}.fields{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.set input[type=radio]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.link{color:var(--accent);padding:0;font-size:12px}.link:hover{text-decoration:underline}.dark .link{color:color-mix(in srgb,var(--accent),#fff 20%)}
+#player{flex:none;display:grid;grid-template-columns:1fr minmax(380px,560px) 1fr;align-items:center;gap:16px;padding:10px 20px 12px;border-top:1px solid var(--ctlLine);background:var(--card)}
+#pLeft,#pRight{display:flex;align-items:center;gap:6px;min-width:0}#pRight{justify-content:flex-end}#vol{width:120px}#srcLink{margin-left:8px;white-space:nowrap}
+#banner{display:flex;align-items:center;gap:12px;background:var(--sel);border-radius:8px;padding:6px 14px 6px 6px;width:100%}#bPic{width:48px;height:48px;border-radius:5px}
+.bText{min-width:0;flex:1}.bText>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bText b{font-weight:600}.bText span{color:var(--text2);font-size:12px;line-height:16px}
+#buttons{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0 4px}#play{width:40px;height:40px}
+#seekRow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}#seek{flex:1}#cur,#dur{min-width:34px}#cur{text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:none;margin:0;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p),var(--rail) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--accent);border:4px solid var(--thumb,#fff);box-shadow:0 0 0 1px var(--ctlLine)}.dark input[type=range]{--thumb:#454545}input[type=range]:disabled{opacity:.4}
+#menu{position:fixed;z-index:9;min-width:210px;max-width:300px;max-height:60vh;overflow:auto;background:var(--pop);border:1px solid var(--ctlLine);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.22)}#menu button{display:block;width:100%;height:34px;padding:0 12px;text-align:left;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#menu button:hover,#menu button:focus{background:var(--sel);outline:0}#menu hr{border:0;border-top:1px solid var(--ctlLine);margin:4px 0}
+#toast{position:fixed;right:24px;bottom:176px;background:var(--pop);border:1px solid var(--ctlLine);border-radius:8px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:460px;z-index:8;user-select:text}
+dialog{border:1px solid var(--ctlLine);border-radius:8px;background:var(--pop);color:var(--text);padding:24px;width:380px}dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:20px;line-height:28px;margin-bottom:10px}dialog p{margin:0 0 14px;color:var(--text2)}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-thumb{background:var(--rail);border-radius:6px;border:4px solid transparent;background-clip:content-box}
+@media(max-width:1180px){#nav{width:220px}#lyrics{width:270px}.tr{grid-template-columns:32px 40px minmax(0,1fr) 36px 48px 36px}.tg{display:none}#vol{width:90px}.hero .pic{width:144px;height:144px}}
+@media(max-width:1180px){#player{grid-template-columns:1fr minmax(320px,440px) 1fr}}
+.set:has(form){flex-direction:column;align-items:stretch;gap:12px}.set form.fields{justify-content:flex-start}.set .link{display:block;margin-top:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.named{display:flex!important;align-items:center;gap:7px;min-width:0}.named>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src{color:var(--text2);flex:none}.src svg{width:16px;height:16px}.bText .named{overflow:visible}.bText .named>span{color:var(--text);font-size:14px;line-height:20px}.bText .src{color:var(--text2)}
+.cardT{font-weight:600}.tr.on .tt .src{color:inherit}
+#video{flex:none;height:clamp(200px,28vh,220px);margin:0 8px 8px;background:#000}#video iframe{width:100%;height:100%;border:0;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.chip{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:16px;background:var(--ctl);border:1px solid var(--ctlLine)}.chip svg{width:16px;height:16px}.chip:hover{background:var(--sel)}.chip.on{background:var(--accent);color:var(--onAccent);border-color:transparent}
+.srcName{font-size:14px}.set summary{font-size:12px;margin-top:6px;color:var(--text2);width:max-content}.set ol{margin:6px 0;padding-left:20px;font-size:13px;user-select:text}.set .fields{align-items:center}
+.set input.sw{appearance:none;width:40px;height:20px;border-radius:10px;border:1px solid var(--rail);background:var(--ctl);position:relative;margin:0 0 0 8px;padding:0;flex:none;transition:background .15s,border-color .15s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--rail);transition:transform .18s cubic-bezier(0,0,0,1),width .12s,background .15s}.sw:active::after{width:16px}.set input.sw:checked:active::after{transform:translateX(16px)}.set input.sw:checked{background:var(--accent);border-color:var(--accent)}.set input.sw:checked::after{transform:translateX(20px);background:var(--onAccent)}
+#bSrc:empty{display:none}
+
+#titlebar{height:48px;gap:10px;padding:0 146px 0 6px}#titlebar .icon,#searchForm,#artist{-webkit-app-region:no-drag}.logo{width:18px;height:18px;background:none;border-radius:0}.app{width:180px;flex:none}
+#titlebar #searchForm{position:relative;flex:1 1 440px;max-width:480px;margin:0 auto}#searchForm input{border-radius:17px;padding-left:40px;border-color:var(--ctlLine)}#searchForm input:focus{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent)}#sIcon{position:absolute;left:13px;top:8px;pointer-events:none;color:var(--text2)}
+#artist{flex:0 1 auto;font-size:14px;padding:3px 4px 3px 12px;max-width:230px}#artistPic{width:34px;height:34px}#artist small{font-size:11px;line-height:13px}#artist b{line-height:18px}
+#nav{width:280px;padding:4px 8px 12px}#account{display:flex;align-items:center;gap:12px;text-align:left;padding:8px;border-radius:6px;margin-bottom:12px;flex:none}#account:hover{background:var(--hover)}#accPic{width:60px;height:60px}#accPic svg{width:28px;height:28px}#account>span:last-child{min-width:0}#account b,#account small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#account b{font-weight:600}#account small{font-size:12px;line-height:16px}
+#nav .ci{width:24px;height:24px;stroke:none;margin:0 -2px}.navHead{padding-top:14px}.navHead .link{padding:6px 8px}
+.nav.two{height:46px}.nav.two .pic{width:34px;height:34px;margin:0 -2px}.nav.two b,.nav.two small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}.nav.two small{font-size:12px;line-height:15px;color:var(--text2)}.nav.two b{line-height:18px}
+#view{padding:8px 24px 24px 16px}#lyrics{width:340px;margin:4px 8px 8px 0}.hero{border-radius:8px 8px 0 0}
+#cover{flex:none;height:clamp(170px,31vh,280px);margin:0 8px 4px;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;background:var(--sel)}
+#cvBack{position:absolute;inset:-30%;filter:blur(34px) saturate(1.4);opacity:.55;animation:drift 24s linear infinite}#cvBack img{width:100%;height:100%;object-fit:cover;display:block}#cvBack svg{display:none}@keyframes drift{to{transform:rotate(360deg)}}
+#cvPic{height:72%;aspect-ratio:1;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative;will-change:transform}#cvPic svg{width:56px;height:56px}
+.lyForm{display:flex;gap:8px;margin:12px 0}.lyForm input{min-width:0}.lyHit{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:5px;background:var(--ctl);border:1px solid var(--ctlLine);margin-bottom:4px}.lyHit:hover{background:var(--sel)}.lyHit b,.lyHit small{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lyHit small{font-weight:400;font-size:12px;color:var(--text2)}#lyBody .link{display:block;margin:12px 0}
+textarea{width:100%;font:inherit;color:inherit;background:var(--ctl);border:1px solid var(--ctlLine);border-bottom-color:var(--ctlBottom);border-radius:5px;padding:8px 12px;margin:12px 0 8px;resize:vertical;outline:0;user-select:text}textarea:focus{border-bottom:2px solid var(--accent)}
+.gens{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}.gen{display:flex;align-items:center;gap:14px;height:64px;padding:0 16px;background:var(--card);border:1px solid var(--cardLine);border-radius:5px;text-align:left}.gen:hover{background:var(--sel)}.gen b{flex:1;font-weight:400}.gi{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:#fff}
+@media(max-width:1180px){#nav{width:230px}#lyrics{width:290px}.app{width:60px}#accPic{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#cvBack{animation:none}}
+
+.lyHead{gap:8px}.lyHead h2{flex:1}#kara{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 9px;border-radius:15px;background:var(--ctl);border:1px solid var(--ctlLine);font-size:13px}#kara svg{width:16px;height:16px}#kara:hover{background:var(--sel)}#kara.on{background:var(--accent);color:var(--onAccent);border-color:transparent}
+.shift{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.kar .ln{font-size:23px;line-height:31px;font-weight:700;padding:9px 0;opacity:.38;transform:scale(.94);transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}.kar .ln.past{opacity:.25}.kar .ln.now{opacity:1;transform:none}
+.kar .ln{position:relative;z-index:1}.kar .ln .w{display:inline-block;white-space:nowrap;transition:color .12s}.kar .ln.now{color:var(--text)}
+
+#lyTools{flex:none;margin:0;padding:8px 20px;border-bottom:1px solid var(--ctlLine)}#lyTools .btn{flex:1}
+
+#np{flex:none;padding:8px 20px 6px}#np>div{display:flex;gap:8px;align-items:flex-start}#npSrc .src{display:block;padding-top:4px}#npTitle{font-weight:600;font-size:17px;line-height:23px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;user-select:text}#npArtist{display:block;max-width:100%;padding:0;margin-top:1px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#npArtist:hover{text-decoration:underline}
+#titlebar{padding-right:var(--cap,146px)}.set .sizes{margin:0;flex-wrap:nowrap}.set:has(.sizes){flex-wrap:wrap}.set:has(.sizes)>div:first-child{min-width:220px}
+</style><style>.mobile{--bar:52px}.mobile body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mobile #titlebar{height:var(--bar);padding:0 12px 0 6px;gap:6px}.mobile #back,.mobile #titlebar>.logo,.mobile .app,.mobile #artist,.mobile #account,.mobile #pLeft,.mobile #pRight{display:none!important}
+#menuBtn{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;flex:none;padding:0}#menuBtn .ci{width:28px;height:28px}#menuBtn:active{background:var(--sel)}
+.mobile #titlebar #searchForm{max-width:none;flex:1}.mobile #searchForm input{height:40px;border-radius:20px;font-size:16px}.mobile #sIcon{top:11px}
+#navTop{display:flex;align-items:center;gap:12px;padding:10px 12px 14px;font:600 20px/28px system-ui,sans-serif}#navTop img{width:36px;height:36px}
+.mobile #nav{position:fixed;inset:0 auto 0 0;z-index:7;width:min(300px,82vw);background:var(--pop);padding:8px;transform:translateX(-102%);transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s;visibility:hidden}.mobile .drawer #nav{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.4)}
+#scrim{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.45)}.mobile .nav{height:46px;font-size:16px}.mobile .nav.two{height:54px}.mobile .nav.on::before{top:15px}
+.mobile #shell{flex-direction:column}.mobile #view{padding:4px 12px 16px;overscroll-behavior:contain}.mobile h1{font-size:24px;line-height:30px;margin:4px 0 12px}
+.mobile .tr{grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;height:62px;padding:0 0 0 4px}.mobile .th,.mobile .tr .num,.mobile .tr .tg,.mobile .tr .td,.mobile .tr [data-like]{display:none}.mobile .tr .pic{width:48px;height:48px}.mobile .tr .icon{visibility:visible;width:44px;height:44px;color:var(--text2)}.mobile .tr:hover{background:none}.mobile .tr:active,.mobile .tr.on{background:var(--sel)}.mobile .ta{pointer-events:none}.mobile .tt{font-size:15px}
+.mobile .cards{display:flex;overflow-x:auto;gap:8px;margin:0 -12px;padding:0 12px 6px}.mobile .card{flex:0 0 136px;width:136px}.mobile .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px}.mobile .chip{flex:none;height:36px}.mobile ::-webkit-scrollbar{display:none}
+.mobile .hero{margin:0 -12px;padding:12px;gap:14px;align-items:center;border-radius:0}.mobile .hero .pic{width:104px;height:104px}.mobile .hero h1{font-size:22px;line-height:27px;margin:2px 0 4px}.mobile .hero p{font-size:12px;line-height:16px;-webkit-line-clamp:1}.mobile .acts{margin:0 -12px;padding:10px 12px}
+.mobile .gens{grid-template-columns:1fr 1fr}.mobile .gen{height:58px;padding:0 10px;gap:10px}.mobile .gen>svg{display:none}.mobile .gen b{font-size:14px;line-height:17px}
+.mobile .set{padding:12px;flex-wrap:wrap}.mobile .set>div:first-child{min-width:180px}.mobile .set input:not(.sw){width:100%;height:42px;font-size:16px}.mobile .set form.fields .btn{width:100%;height:42px}.mobile .btn{height:38px}
+.mobile #player{display:block;padding:8px 12px 10px}.mobile #banner{background:none;padding:0;gap:10px}.mobile #bPic{width:44px;height:44px}.mobile #buttons{justify-content:space-between;gap:0;margin:4px 0 0;max-width:460px;margin-inline:auto}.mobile #buttons .icon{width:44px;height:44px}.mobile #buttons .icon:hover:not(:active){background:none}.mobile #play{width:50px;height:50px}.mobile #play svg{width:22px;height:22px}.mobile #buttons svg{width:21px;height:21px}
+.mobile #lyrics{width:auto;margin:0 8px 8px;flex:none}.mobile .full #lyrics{flex:1;min-height:0;margin:8px}.mobile .full #main,.mobile .full #titlebar{display:none}.mobile body:not(.full) #lyrics .lyHead,.mobile body:not(.full) #np{display:none}.mobile body:not(.full) #video{margin:0;border-radius:8px;overflow:hidden}
+.mobile #video{height:clamp(200px,56vw,300px)}.mobile #cover{height:clamp(120px,25vh,230px)}.mobile .kar .ln{font-size:25px;line-height:33px}.mobile #lyClose,.mobile #kara{height:40px}.mobile #lyClose{width:44px}.mobile #lyrics input,.mobile textarea{font-size:16px}
+.mobile #toast{left:12px;right:12px;bottom:150px;max-width:none;text-align:center}.mobile dialog{width:calc(100vw - 32px)}.mobile dialog input{height:44px;font-size:16px}.mobile .row button{height:42px}.mobile #menu{min-width:240px}.mobile #menu button{height:46px;font-size:15px}
+@media(orientation:landscape) and (max-height:480px){.mobile #cover{display:none}.mobile #banner{display:none!important}}
+.mobile #main{min-height:0}.mobile #player{position:relative;z-index:2}.mobile #toast{bottom:auto;top:calc(var(--bar) + 6px)}
+.mobile body:not(.full) #lyTools{display:none!important}.mobile #play{flex:none}@media(max-width:350px){.mobile #buttons .icon{width:38px}}
+</style><style>.ios body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);font-family:-apple-system,system-ui,sans-serif;-webkit-user-select:none;-webkit-touch-callout:none}
+.ios #player{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.ios #nav{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}.ios #toast{top:calc(var(--bar) + 6px + env(safe-area-inset-top))}
+.ios.mobile #back:not(:disabled){display:grid!important;width:36px;height:44px}.ios h1,.ios .ln,.ios .hero h1,.ios #navTop{font-family:-apple-system,system-ui,sans-serif}.ios input,.ios textarea,.ios #npTitle{-webkit-user-select:text}#video iframe{width:100%;height:100%}
+</style></head>
+<body>
+<header id="titlebar">
+  <button id="menuBtn" aria-label="Меню и настройки" aria-expanded="false"></button><button id="back" class="icon" title="Назад" aria-label="Назад" disabled></button><img class="logo" src="data:image/png;base64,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" alt=""><span class="app">spotiFAZ</span>
+  <form id="searchForm" role="search"><span id="sIcon"></span><input id="search" type="search" placeholder="Найти песню, исполнителя, альбом" aria-label="Поиск" autocomplete="off" spellcheck="false"></form>
+  <button id="artist" hidden><span><small>Исполнитель</small><b id="artistName"></b></span><span id="artistPic" class="pic round"></span></button>
+</header>
+<div id="shell">
+  <nav id="nav" aria-label="Навигация"><div id="navTop"><img src="data:image/png;base64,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" alt="">spotiFAZ</div>
+    <button id="account" title="Настройки"><span id="accPic" class="pic round"></span><span><b id="accName"></b><small id="accMail"></small></span></button>
+    <div id="navMain"></div>
+    <div class="navHead"><span>Недавно играло</span><button id="allHist" class="link">Все</button></div>
+    <div id="navHist"></div>
+    <div class="navHead"><span>Плейлисты</span><button id="newPl" class="icon" title="Создать плейлист" aria-label="Создать плейлист"></button></div>
+    <div id="navPl"></div>
+  </nav>
+  <main id="main"><div id="view" tabindex="-1"></div></main>
+  <aside id="lyrics" aria-label="Сейчас играет" hidden>
+    <div class="lyHead"><h2 id="lyTitle">Сейчас играет</h2><button id="kara" aria-pressed="false" hidden></button><button id="lyClose" class="icon" title="Скрыть панель" aria-label="Скрыть панель"></button></div>
+    <div id="video" hidden></div>
+    <div id="cover"><div id="cvBack"></div><div id="cvPic" class="pic"></div></div>
+    <div id="np"><div><span id="npSrc"></span><b id="npTitle"></b></div><button id="npArtist"></button></div>
+    <div id="lyTools" class="shift" hidden></div>
+    <div id="lyBody"></div>
+  </aside>
+</div>
+<footer id="player">
+  <div id="pLeft"><button id="srcLink" class="link" hidden></button></div>
+  <div id="pMid">
+    <div id="banner"><span id="bPic" class="pic"></span><span class="bText"><b class="named"><span id="bSrc"></span><span id="bTitle">Ничего не играет</span></b><span id="bArtist">Выберите песню из списка</span></span></div>
+    <div id="buttons">
+      <button id="like" class="icon" aria-label="Добавить в любимые"></button>
+      <button id="repeat" class="icon" title="Повторять песню" aria-label="Повторять песню" aria-pressed="false"></button>
+      <button id="prev" class="icon" title="Предыдущая" aria-label="Предыдущая песня"></button>
+      <button id="play" title="Играть" aria-label="Играть"></button>
+      <button id="next" class="icon" title="Следующая" aria-label="Следующая песня"></button>
+      <button id="download" class="icon" title="Скачать песню" aria-label="Скачать песню"></button>
+      <button id="lyBtn" class="icon" title="Текст песни" aria-label="Текст песни"></button>
+    </div>
+    <div id="seekRow"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция в песне" disabled><span id="dur">0:00</span></div>
+  </div>
+  <div id="pRight"><button id="mute" class="icon" title="Выключить звук" aria-label="Выключить звук"></button><input id="vol" type="range" min="0" max="100" aria-label="Громкость"></div>
+</footer>
+<div id="scrim" hidden></div>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><p id="dlgP"></p><input id="dlgI" type="text" maxlength="80"><div class="row"><button id="dlgOk" value="ok" class="primary"></button><button value="no" type="button" id="dlgNo">Отмена</button></div></form></dialog>
+<audio id="audio" preload="auto"></audio>
+<script nonce="faz7c1e">const MODULES = {}; const process = { env: {} }; const Buffer = { from: s => ({ toString: () => btoa(s) }) };
+(module => {
+// Источники музыки. Каждый возвращает треки и плейлисты в одном формате.
+const AUDIUS = process.env.RITM_AUDIUS || 'https://api.audius.co/v1';
+const SC = 'https://api.soundcloud.com';
+const LRC = process.env.RITM_LRC || 'https://lrclib.net/api';
+const UA = 'Ritm/1.0.0 (desktop music player)';
+
+async function json(fetch, url, opt = {}) {
+  const ctl = AbortSignal.timeout(20000);
+  let r;
+  try { r = await fetch(url, { ...opt, signal: ctl }); }
+  catch (e) { throw new Error(e.name === 'TimeoutError' ? 'Сервер не ответил за 20 секунд' : 'Нет связи с сервером. Проверьте интернет'); }
+  if (!r.ok) { const e = new Error(({ 401: 'Сервер отклонил ключ доступа', 403: 'Доступ запрещён', 404: 'Не найдено', 429: 'Слишком много запросов, подождите немного' })[r.status] || `Ошибка сервера (${r.status})`); e.status = r.status; throw e; }
+  return r.json();
+}
+const qs = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
+
+function audius(fetch, secrets) {
+  const call = async (p, q = {}) => {
+    const t = secrets.get().audiusToken;
+    return (await json(fetch, `${AUDIUS}${p}?${qs({ ...q, app_name: 'Ritm' })}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })).data || [];
+  };
+  const pic = (a, s) => (a && (a[s] || a['480x480'] || a['150x150'])) || null;
+  const user = u => ({ id: u?.id, name: u?.name || 'Неизвестный', avatar: pic(u?.profile_picture, '150x150') });
+  const track = t => ({
+    source: 'audius', id: t.id, title: t.title, artist: user(t.user), duration: t.duration || 0, genre: t.genre || '',
+    art: pic(t.artwork, '150x150'), artBig: pic(t.artwork, '480x480'),
+    canDownload: !!(t.is_downloadable || t.downloadable) && t.access?.download !== false,
+    link: t.permalink ? `https://audius.co${t.permalink}` : null
+  });
+  const ok = t => t && t.id && !t.is_delete && t.is_streamable !== false && t.access?.stream !== false;
+  const list = async p => (await p).filter(ok).map(track);
+  const coll = p => ({ source: 'audius', id: p.id, title: p.playlist_name, owner: p.user?.name || '', album: !!p.is_album, art: pic(p.artwork, '480x480'), count: p.track_count ?? null, description: p.description || '' });
+  return {
+    ready: () => true, check: () => call('/tracks/trending', { limit: 1 }),
+    home: async () => {
+      const [tracks, playlists] = await Promise.all([list(call('/tracks/trending', { time: 'week' })), call('/playlists/trending', { time: 'week' }).catch(() => [])]);
+      return { tracks, playlists: playlists.slice(0, 12).map(coll) };
+    },
+    genre: async g => ({ tracks: await list(call('/tracks/trending', { genre: g, time: 'month' })), playlists: [] }),
+    search: async q => {
+      const [tracks, playlists] = await Promise.all([list(call('/tracks/search', { query: q })), call('/playlists/search', { query: q }).catch(() => [])]);
+      return { tracks, playlists: playlists.slice(0, 12).map(coll) };
+    },
+    playlist: id => list(call(`/playlists/${encodeURIComponent(id)}/tracks`)),
+    artist: id => list(call(`/users/${encodeURIComponent(id)}/tracks`, { limit: 100 })),
+    stream: async t => ({ type: 'file', url: `${AUDIUS}/tracks/${encodeURIComponent(t.id)}/stream?app_name=Ritm` }),
+    download: async t => ({ url: `${AUDIUS}/tracks/${encodeURIComponent(t.id)}/download?app_name=Ritm`, headers: secrets.get().audiusToken ? { Authorization: `Bearer ${secrets.get().audiusToken}` } : {} })
+  };
+}
+
+function soundcloud(fetch, secrets) {
+  let pending = null;
+  async function requestToken() {
+    const s = secrets.get();
+    if (!s.scId || !s.scSecret) throw new Error('Для SoundCloud нужны Client ID и Client Secret. Добавьте их в настройках');
+    const post = (body, extra = {}) => json(fetch, 'https://secure.soundcloud.com/oauth/token', {
+      method: 'POST', body: qs(body).toString(),
+      headers: { accept: 'application/json; charset=utf-8', 'Content-Type': 'application/x-www-form-urlencoded', ...extra }
+    });
+    let r = null;
+    if (s.scRefresh) r = await post({ grant_type: 'refresh_token', client_id: s.scId, client_secret: s.scSecret, refresh_token: s.scRefresh }).catch(() => null);
+    if (!r) r = await post({ grant_type: 'client_credentials' }, { Authorization: 'Basic ' + Buffer.from(`${s.scId}:${s.scSecret}`).toString('base64') });
+    secrets.set({ scToken: r.access_token, scRefresh: r.refresh_token || '', scExpires: Date.now() + (r.expires_in || 3600) * 1000 - 60000 });
+    return r.access_token;
+  }
+  async function token() {
+    const s = secrets.get();
+    if (s.scToken && s.scExpires > Date.now()) return s.scToken;
+    return pending ||= requestToken().finally(() => { pending = null; });
+  }
+  async function call(p, q = {}) {
+    const go = async () => json(fetch, `${SC}${p}?${qs(q)}`, { headers: { accept: 'application/json; charset=utf-8', Authorization: `OAuth ${await token()}` } });
+    try { return await go(); }
+    catch (e) { if (e.status !== 401) throw e; secrets.set({ scExpires: 0 }); return go(); }
+  }
+  const big = u => u ? u.replace('-large.', '-t500x500.') : null;
+  const track = t => ({
+    source: 'soundcloud', id: t.urn || `soundcloud:tracks:${t.id}`, title: t.title,
+    artist: { id: t.user?.urn || `soundcloud:users:${t.user?.id}`, name: t.user?.username || 'Неизвестный', avatar: t.user?.avatar_url || null },
+    duration: Math.round((t.duration || 0) / 1000), genre: t.genre || '', art: t.artwork_url || t.user?.avatar_url || null, artBig: big(t.artwork_url || t.user?.avatar_url),
+    canDownload: !!(t.downloadable && t.download_url), downloadUrl: t.download_url || null, link: t.permalink_url || null
+  });
+  const items = r => Array.isArray(r) ? r : r.collection || [];
+  const list = async p => items(await p).filter(t => t && t.title && (!t.access || t.access === 'playable')).map(track);
+  const coll = p => ({ source: 'soundcloud', id: p.urn || `soundcloud:playlists:${p.id}`, title: p.title, owner: p.user?.username || '', album: /album|ep/.test(p.playlist_type || p.type || ''), art: big(p.artwork_url), count: p.track_count ?? null, description: p.description || '' });
+  const both = async (tq, pq) => {
+    const [tracks, pl] = await Promise.all([list(call('/tracks', { ...tq, access: 'playable', limit: 50, linked_partitioning: 'true' })), call('/playlists', { q: pq, show_tracks: 'false', limit: 12, linked_partitioning: 'true' }).catch(() => [])]);
+    return { tracks, playlists: items(pl).map(coll) };
+  };
+  return {
+    token, ready: () => !!(secrets.get().scId && secrets.get().scSecret),
+    home: () => both({ genres: 'pop,electronic,hip hop' }, 'top hits'),
+    genre: g => both({ genres: g.toLowerCase() }, g),
+    search: q => both({ q }, q),
+    playlist: id => list(call(`/playlists/${id}/tracks`, { access: 'playable', linked_partitioning: 'true' })),
+    artist: id => list(call(`/users/${id}/tracks`, { access: 'playable', limit: 100, linked_partitioning: 'true' })),
+    stream: async t => {
+      const s = await call(`/tracks/${t.id}/streams`);
+      const hls = s.hls_aac_160_url || s.hls_mp3_128_url;
+      if (hls) return { type: 'hls', url: hls };
+      if (s.http_mp3_128_url) return { type: 'file', url: s.http_mp3_128_url };
+      throw new Error('Автор закрыл этот трек для прослушивания в сторонних приложениях');
+    },
+    download: async t => {
+      if (!t.downloadUrl || new URL(t.downloadUrl).host !== 'api.soundcloud.com') throw new Error('Автор не разрешил скачивание');
+      return { url: t.downloadUrl, headers: { Authorization: `OAuth ${await token()}` } };
+    }
+  };
+}
+
+// «Artist - Title (Official Video)» → { artist, title }
+function cleanName(t) {
+  let title = t.title.replace(/[\[(][^\])]*(official|video|audio|lyric|premiere|free|prod|клип|премьера)[^\])]*[\])]/gi, '').trim();
+  let artist = t.artist.name;
+  const m = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (m) { artist = m[1]; title = m[2]; }
+  return { artist: artist.trim(), title: title.trim() };
+}
+function parseLrc(s) {
+  const out = [];
+  for (const line of s.split(/\r?\n/)) {
+    const times = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const text = line.replace(/\[[^\]]*\]/g, '').trim();
+    for (const m of times) out.push({ t: +m[1] * 60 + +m[2], text });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const nofeat = s => s.replace(/[\[(]?\b(feat|ft|featuring|при уч)\b\.?.*$/i, '').replace(/\s*[|/].*$/, '').replace(/[«»"“”]/g, '').trim();
+const like = (a, b) => { a = norm(a); b = norm(b); return !!a && !!b && (a === b || (Math.min(a.length, b.length) > 2 && (` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `)))); };
+function fromText(text) {
+  const lines = parseLrc(text); if (lines.length) return { kind: 'synced', lines };
+  return { kind: 'plain', lines: text.split(/\r?\n/).map(text => ({ text })) };
+}
+const ask = (fetch, q) => json(fetch, `${LRC}/search?${qs(q)}`, { headers: { 'User-Agent': UA } }).catch(e => { if (e.status === 404 || e.status === 400) return []; throw e; }).then(r => Array.isArray(r) ? r : []);
+async function lyrics(fetch, t, own) {
+  if (own) return fromText(own);
+  const c = cleanName(t), artist = nofeat(c.artist), title = nofeat(c.title) || c.title, up = nofeat(t.artist.name);
+  // Название бывает «Артист - Песня», «Песня - Артист» или без артиста, поэтому пробуем по очереди.
+  const tries = [{ track_name: title, artist_name: artist }, { q: `${artist} ${title}` }];
+  if (norm(up) !== norm(artist)) tries.push({ track_name: title, artist_name: up }, { track_name: artist, artist_name: title });
+  tries.push({ track_name: title });
+  let best = null, top = 0; const gap = x => Math.abs((x.duration || 0) - t.duration);
+  for (const q of tries) {
+    for (const x of await ask(fetch, q)) {
+      const who = [artist, up].some(a => like(x.artistName, a)), name = like(x.trackName, title), swap = like(x.trackName, artist) && like(x.artistName, title);
+      if (!(name && who) && !swap && !(norm(x.trackName) === norm(title) && norm(title).length > 5 && gap(x) <= 1)) continue;
+      const near = gap(x) <= 4, v = (x.syncedLyrics && near ? 100 : x.syncedLyrics ? 65 : x.plainLyrics ? 50 : x.instrumental && near ? 20 : 0) - Math.min(gap(x), 15);
+      if (v > top) { top = v; best = x; }
+    }
+    if (top > 90) break;
+  }
+  if (!best) return { kind: 'none', guess: `${artist} ${title}` };
+  if (best.syncedLyrics && gap(best) <= 4) return fromText(best.syncedLyrics);
+  // Метки есть, но от версии другой длины: отдаём с пометкой, сдвиг подстраивается в плеере.
+  if (best.syncedLyrics) { const r = fromText(best.syncedLyrics); return r.kind === 'synced' ? { ...r, loose: true } : r; }
+  if (best.plainLyrics) return { kind: 'plain', lines: (best.plainLyrics || parseLrc(best.syncedLyrics).map(l => l.text).join('\n')).split(/\r?\n/).map(text => ({ text })) };
+  return { kind: 'instrumental' };
+}
+const findLyrics = async (fetch, q) => (await ask(fetch, { q })).filter(x => x.syncedLyrics || x.plainLyrics).slice(0, 10).map(x => ({ artist: x.artistName, title: x.trackName, duration: x.duration, synced: !!x.syncedLyrics, text: x.syncedLyrics || x.plainLyrics }));
+module.exports = { audius, soundcloud, lyrics, findLyrics, parseLrc, cleanName };
+
+MODULES.providers = module.exports;
+})({});
+(module => {
+// YouTube, Spotify, Jamendo и Internet Archive.
+
+const T = (k, d) => process.env[k] || d;
+const YT = T('RITM_YT', 'https://www.googleapis.com/youtube/v3'), SP = T('RITM_SP', 'https://api.spotify.com/v1'), SPA = T('RITM_SPA', 'https://accounts.spotify.com');
+const JM = T('RITM_JM', 'https://api.jamendo.com/v3.0'), IA = T('RITM_IA', 'https://archive.org');
+const qs = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function req(fetch, url, opt = {}) {
+  let r; try { r = await fetch(url, { ...opt, signal: AbortSignal.timeout(20000) }); }
+  catch (e) { throw new Error(e.name === 'TimeoutError' ? 'Сервер не ответил за 20 секунд' : 'Нет связи с сервером. Проверьте интернет'); }
+  const text = await r.text(); let body = null; try { body = text ? JSON.parse(text) : null; } catch {}
+  if (!r.ok) { const e = new Error(`Ошибка сервера (${r.status})`); e.status = r.status; e.body = body; throw e; }
+  return body;
+}
+
+function youtube(fetch, secrets, cache, country) {
+  async function call(p, q) {
+    try { return await req(fetch, `${YT}/${p}?${qs({ ...q, key: secrets.get().ytKey })}`); }
+    catch (e) {
+      const why = e.body?.error?.errors?.[0]?.reason || '', msg = e.body?.error?.message || '';
+      if (/quota|rateLimit/i.test(why)) e.message = 'Дневной лимит YouTube исчерпан. Он обновится завтра';
+      else if (/API key not valid/i.test(msg) || why === 'keyInvalid') e.message = 'Ключ YouTube не подходит';
+      else if (why === 'accessNotConfigured') e.message = 'В проекте Google не включён YouTube Data API v3';
+      throw e;
+    }
+  }
+  const secs = s => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
+  async function details(items) {
+    const ok = items.filter(v => v.status?.embeddable !== false && v.snippet?.liveBroadcastContent !== 'live');
+    const ids = [...new Set(ok.map(v => v.snippet.channelId))].slice(0, 50), pic = {};
+    if (ids.length) for (const c of (await call('channels', { part: 'snippet', id: ids.join(','), maxResults: 50 }).catch(() => ({}))).items || []) pic[c.id] = c.snippet.thumbnails?.default?.url;
+    return ok.map(v => { const s = v.snippet, th = s.thumbnails || {}; return {
+      source: 'youtube', id: v.id, title: s.title, artist: { id: s.channelId, name: s.channelTitle.replace(/ - Topic$/, ''), avatar: pic[s.channelId] || null },
+      duration: secs(v.contentDetails?.duration), genre: '', art: (th.medium || th.default)?.url || null, artBig: (th.high || th.medium || th.default)?.url || null, canDownload: false, link: `https://www.youtube.com/watch?v=${v.id}` }; });
+  }
+  const byIds = async ids => ids.length ? details((await call('videos', { part: 'snippet,contentDetails,status', id: ids.join(','), maxResults: 50 })).items || []) : [];
+  const search = q => cache(`yt:${q.toLowerCase()}`, async () => {
+    const r = await call('search', { part: 'snippet', type: 'video', q, videoCategoryId: '10', videoEmbeddable: 'true', videoSyndicated: 'true', maxResults: 25 });
+    return byIds((r.items || []).map(x => x.id?.videoId).filter(Boolean));
+  });
+  const chart = regionCode => call('videos', { part: 'snippet,contentDetails,status', chart: 'mostPopular', videoCategoryId: '10', regionCode, maxResults: 30 });
+  return {
+    ready: () => !!secrets.get().ytKey, check: () => call('videos', { part: 'id', id: 'dQw4w9WgXcQ' }),
+    home: () => cache('yt@home', async () => details((await chart(country()).catch(e => { if (e.status === 400 || e.status === 404) return chart('US'); throw e; })).items || [])).then(tracks => ({ tracks, playlists: [] })),
+    genre: async g => ({ tracks: await search(`${g} music`), playlists: [] }), search: async q => ({ tracks: await search(q), playlists: [] }), playlist: async () => [],
+    artist: id => cache(`yt#${id}`, async () => {
+      const up = (await call('channels', { part: 'contentDetails', id })).items?.[0]?.contentDetails?.relatedPlaylists?.uploads; if (!up) return [];
+      return byIds(((await call('playlistItems', { part: 'contentDetails', playlistId: up, maxResults: 50 })).items || []).map(x => x.contentDetails.videoId));
+    }),
+    stream: async t => ({ type: 'youtube', id: t.id })
+  };
+}
+
+function spotify(fetch, secrets, login, openApp) {
+  let pending = null, device = null;
+  const form = b => req(fetch, `${SPA}/api/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: qs(b).toString() });
+  const keep = r => secrets.set({ spToken: r.access_token, spExpires: Date.now() + (r.expires_in || 3600) * 1000 - 60000, ...(r.refresh_token ? { spRefresh: r.refresh_token } : {}) });
+  async function token() {
+    const s = secrets.get(); if (s.spToken && s.spExpires > Date.now()) return s.spToken; if (!s.spRefresh) throw new Error('Войдите в Spotify в настройках');
+    return pending ||= form({ grant_type: 'refresh_token', refresh_token: s.spRefresh, client_id: s.spId }).then(r => { keep(r); return r.access_token; }, e => { if (e.status === 400) { secrets.set({ spRefresh: '', spToken: '' }); e.message = 'Вход в Spotify устарел. Войдите снова в настройках'; } throw e; }).finally(() => { pending = null; });
+  }
+  async function call(p, q = {}, method = 'GET', body) {
+    try { return await req(fetch, `${SP}${p}?${qs(q)}`, { method, headers: { Authorization: `Bearer ${await token()}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
+    catch (e) {
+      if (e.body?.error?.reason === 'PREMIUM_REQUIRED' || (e.status === 403 && /premium/i.test(e.body?.error?.message || ''))) e.message = 'Spotify разрешает это только с подпиской Premium';
+      else if (e.status === 403) e.message = 'Spotify отказал в доступе. Проверьте Premium и список пользователей приложения'; else if (e.status === 404 && p.startsWith('/me/player')) e.message = 'Откройте приложение Spotify и повторите'; else if (e.status === 429) e.message = 'Spotify просит подождать'; throw e;
+    }
+  }
+  const img = (a, big) => a?.length ? (big ? a[0] : a[a.length - 1]).url : null;
+  const track = (t, al = t.album) => ({ source: 'spotify', id: t.id, title: t.name, artist: { id: t.artists?.[0]?.id, name: (t.artists || []).map(a => a.name).join(', '), avatar: null }, duration: Math.round(t.duration_ms / 1000), genre: '', art: img(al?.images), artBig: img(al?.images, true), canDownload: false, link: `https://open.spotify.com/track/${t.id}` });
+  const coll = (p, album) => ({ source: 'spotify', id: (album ? 'album:' : 'playlist:') + p.id, title: p.name, owner: album ? (p.artists || []).map(a => a.name).join(', ') : p.owner?.display_name || '', album, art: img(p.images, true), count: null, description: p.description || '' });
+  const find = async q => { const r = await call('/search', { q, type: 'track,album', limit: 10 }); return { tracks: (r.tracks?.items || []).filter(Boolean).map(t => track(t)), playlists: (r.albums?.items || []).filter(Boolean).slice(0, 6).map(a => coll(a, true)) }; };
+  async function target() {
+    const list = async () => ((await call('/me/player/devices'))?.devices || []).filter(d => d.id && !d.is_restricted);
+    const best = l => l.find(d => d.is_active) || l.find(d => d.type === 'Computer') || l[0]; let d = best(await list());
+    if (!d) { await openApp(); for (let i = 0; i < 8 && !d; i++) { await wait(1500); d = best(await list()); } }
+    if (!d) throw new Error('Не вижу приложение Spotify. Откройте его, войдите и повторите'); return d.id;
+  }
+  return {
+    ready: () => !!secrets.get().spRefresh,
+    async connect(id) {
+      const verifier = crypto.randomBytes(48).toString('base64url'), state = crypto.randomBytes(16).toString('hex');
+      const { code, redirect } = await login(state, redirect => `${SPA}/authorize?${qs({ client_id: id, response_type: 'code', redirect_uri: redirect, state, scope: 'user-read-playback-state user-modify-playback-state playlist-read-private', code_challenge_method: 'S256', code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url') })}`);
+      const r = await form({ grant_type: 'authorization_code', code, redirect_uri: redirect, client_id: id, code_verifier: verifier }); secrets.set({ spId: id }); keep(r);
+    },
+    home: async () => ({ tracks: [], playlists: ((await call('/me/playlists', { limit: 12 })).items || []).filter(Boolean).map(p => coll(p, false)) }),
+    genre: g => find(`genre:"${g.toLowerCase()}"`), search: find, artist: async (id, name) => (await find(`artist:"${name}"`)).tracks,
+    async playlist(id) {
+      const [kind, x] = id.split(':');
+      if (kind === 'album') { const a = await call(`/albums/${x}`); return a.tracks.items.map(t => track(t, a)); }
+      return ((await call(`/playlists/${x}/items`, { limit: 50 })).items || []).map(i => i.item || i.track).filter(t => t?.id && t.type !== 'episode').map(t => track(t));
+    },
+    async stream(t) { device = await target(); await call('/me/player/play', { device_id: device }, 'PUT', { uris: [`spotify:track:${t.id}`] }); return { type: 'spotify' }; },
+    async control(cmd, v) {
+      if (cmd === 'state') { const s = await call('/me/player'); return s ? { paused: !s.is_playing, t: (s.progress_ms || 0) / 1000 } : null; }
+      if (cmd === 'pause') await call('/me/player/pause', {}, 'PUT'); if (cmd === 'resume') await call('/me/player/play', { device_id: device || '' }, 'PUT');
+      if (cmd === 'seek') await call('/me/player/seek', { position_ms: Math.round(v * 1000) }, 'PUT'); if (cmd === 'volume') await call('/me/player/volume', { volume_percent: Math.round(v * 100) }, 'PUT');
+    }
+  };
+}
+
+function jamendo(fetch, secrets) {
+  const call = async (p, q) => { const r = await req(fetch, `${JM}/${p}/?${qs({ client_id: secrets.get().jmId, format: 'json', limit: 30, ...q })}`); if (r?.headers?.status !== 'success') throw new Error(r?.headers?.code === 5 ? 'Client ID Jamendo не подходит' : 'Jamendo вернул ошибку'); return r.results || []; };
+  const list = async q => (await call('tracks', { audioformat: 'mp32', imagesize: 400, ...q })).filter(t => t.audio).map(t => ({ source: 'jamendo', id: String(t.id), title: t.name, artist: { id: String(t.artist_id), name: t.artist_name, avatar: null }, duration: +t.duration || 0, genre: '', art: t.image || t.album_image || null, artBig: t.image || t.album_image || null, url: t.audio, canDownload: !!(t.audiodownload_allowed && t.audiodownload), downloadUrl: t.audiodownload || null, link: t.shareurl || `https://www.jamendo.com/track/${t.id}` }));
+  const albums = async q => (await call('albums', { limit: 6, imagesize: 400, ...q }).catch(() => [])).map(a => ({ source: 'jamendo', id: String(a.id), title: a.name, owner: a.artist_name, album: true, art: a.image, count: null, description: '' }));
+  const both = async (a, b) => { const [tracks, playlists] = await Promise.all([list(a), albums(b)]); return { tracks, playlists }; };
+  return {
+    ready: () => !!secrets.get().jmId, check: () => call('tracks', { limit: 1 }),
+    home: () => both({ order: 'popularity_week' }, { order: 'popularity_week' }), genre: async g => ({ tracks: await list({ fuzzytags: g.toLowerCase().replace(/[^a-z]/g, ''), order: 'popularity_month' }), playlists: [] }), search: q => both({ search: q }, { namesearch: q }),
+    playlist: id => list({ album_id: id, limit: 100 }), artist: id => list({ artist_id: id, limit: 100, order: 'popularity_total' }), stream: async t => ({ type: 'file', url: t.url }),
+    download: async t => { if (!/(^|\.)jamendo\.com$/.test(new URL(t.downloadUrl).hostname)) throw new Error('Неверный адрес файла'); return { url: t.downloadUrl, headers: {} }; }
+  };
+}
+
+function archive(fetch) {
+  const one = v => Array.isArray(v) ? v[0] : v;
+  const find = async (q, rows = 8) => { const r = await req(fetch, `${IA}/advancedsearch.php?${qs({ q: `${q} AND mediatype:(audio) AND NOT access-restricted-item:(true)`, rows, output: 'json', 'sort[]': 'downloads desc' })}&fl[]=identifier&fl[]=title&fl[]=creator`); return { tracks: [], playlists: (r?.response?.docs || []).map(d => ({ source: 'archive', id: d.identifier, title: one(d.title) || d.identifier, owner: one(d.creator) || '', album: true, art: `${IA}/services/img/${encodeURIComponent(d.identifier)}`, count: null, description: '' })) }; };
+  const secs = l => !l ? 0 : /:/.test(l) ? String(l).split(':').reduce((a, x) => a * 60 + +x, 0) : +l || 0;
+  const words = q => (q.match(/[\p{L}\p{N}]+/gu) || []).join(' '), safe = q => `title:(${words(q)}) OR creator:(${words(q)})`;
+  return {
+    ready: () => true, home: () => find('collection:(netlabels)', 6), genre: g => find(`collection:(netlabels) AND subject:(${words(g)})`), search: q => words(q) ? find(`(${safe(q)})`) : { tracks: [], playlists: [] }, artist: async () => [],
+    async playlist(id) {
+      const m = await req(fetch, `${IA}/metadata/${encodeURIComponent(id)}`), who = one(m.metadata?.creator) || 'Неизвестный', art = `${IA}/services/img/${encodeURIComponent(id)}`, seen = new Set();
+      return (m.files || []).filter(f => /mp3/i.test(f.format || '') && /\.mp3$/i.test(f.name) && f.private !== 'true').sort((a, b) => (/VBR/.test(b.format) - /VBR/.test(a.format)) || a.name.localeCompare(b.name, undefined, { numeric: true }))
+        .filter(f => { const k = f.original || f.name; return seen.has(k) ? false : seen.add(k); }).map(f => { const url = `${IA}/download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}`; return { source: 'archive', id: `${id}/${f.name}`, title: f.title || f.name.replace(/\.mp3$/i, '').replace(/^.*\//, ''), artist: { id: who, name: one(f.artist) || who, avatar: null }, duration: Math.round(secs(f.length)), genre: '', art, artBig: art, url, canDownload: true, link: `https://archive.org/details/${encodeURIComponent(id)}` }; });
+    },
+    stream: async t => ({ type: 'file', url: t.url }), download: async t => { if (!t.url.startsWith(IA + '/download/')) throw new Error('Неверный адрес файла'); return { url: t.url, headers: {} }; }
+  };
+}
+
+// Общий поиск: опрашиваем все источники сразу и чередуем результаты.
+function mix(prov) {
+  return async (method, ids, arg) => {
+    const names = { audius: 'Audius', soundcloud: 'SoundCloud', youtube: 'YouTube', spotify: 'Spotify', jamendo: 'Jamendo', archive: 'Internet Archive' };
+    const use = ids.filter(i => Object.hasOwn(prov, i) && prov[i].ready()); if (!use.length) throw new Error('Все источники выключены. Включите хотя бы один в настройках');
+    const res = await Promise.allSettled(use.map(async i => prov[i][method](arg))), good = res.filter(r => r.status === 'fulfilled').map(r => r.value);
+    if (!good.length) throw res[0].reason;
+    const weave = k => { const l = good.map(g => g[k]), out = []; for (let i = 0; i < Math.max(0, ...l.map(x => x.length)); i++) for (const x of l) if (x[i]) out.push(x[i]); return out; };
+    return { tracks: weave('tracks'), playlists: weave('playlists').slice(0, 24), problems: res.flatMap((r, i) => r.status === 'rejected' ? [`${names[use[i]]}: ${r.reason.message}`] : []) };
+  };
+}
+module.exports = { youtube, spotify, jamendo, archive, mix };
+
+MODULES.more = module.exports;
+})({});
+
+</script><script nonce="faz7c1e">const post = m => webkit.messageHandlers.faz.postMessage(m);
+window.Native = {
+  load: (k, n) => __boot[n] || '', save(k, name, text) { post({ cmd: 'save', name, text }).catch(() => window.toast?.('Не удалось сохранить данные')); return true; }, now() {}, open(k, url) { post({ cmd: 'open', url }); },
+  http(k, id, json) { const q = JSON.parse(json); post({ cmd: 'http', ...q }).then(r => __http(id, r.status, r.body), () => __http(id, 0, '')); }, download: () => ''
+};
+
+</script><script nonce="faz7c1e">// Замена настольной части: те же источники музыки, но сеть и файлы идут через Android.
+(() => {
+  let key = '', seq = 0, started; const wait = new Map(), ready = new Promise(r => { started = r; });
+  window.__start = (k, look) => { if (!key) { key = k; started(look); } };
+  window.__http = (id, status, b64) => { const f = wait.get(id); wait.delete(id); f?.(status, b64); };
+  const fetcher = (url, o = {}) => new Promise((ok, no) => {
+    const id = ++seq, stop = () => { wait.delete(id); no(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); }; o.signal?.addEventListener('abort', stop, { once: true });
+    wait.set(id, (status, b64) => { if (!status) return no(new Error('network')); const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); ok(new Response(status === 204 || status === 304 ? null : u, { status })); });
+    Native.http(key, id, JSON.stringify({ url: String(url), method: o.method || 'GET', headers: o.headers || {}, body: o.body ? String(o.body) : '' }));
+  });
+  const read = (n, d) => { try { return JSON.parse(Native.load(key, n)) || d; } catch { return d; } }, write = (n, v) => { if (!Native.save(key, n, JSON.stringify(v))) throw new Error('Не удалось сохранить данные'); };
+  let state, secret = {}, mem = {};
+  const secrets = { get: () => secret, set: o => { secret = { ...secret, ...o }; write('keys', secret); } };
+  async function cache(k, fn) { const day = 864e5; if (mem[k]?.at > Date.now() - day) return mem[k].v; const v = await fn(); mem[k] = { at: Date.now(), v }; mem = Object.fromEntries(Object.entries(mem).filter(([, x]) => x.at > Date.now() - day).slice(-200)); write('cache', mem); return v; }
+  const P = MODULES.providers, M = MODULES.more, prov = {
+    youtube: M.youtube(fetcher, secrets, cache, () => (navigator.language.split('-')[1] || 'UA').toUpperCase()), audius: P.audius(fetcher, secrets), jamendo: M.jamendo(fetcher, secrets), archive: M.archive(fetcher)
+  }, mixed = M.mix(prov), isReady = () => Object.fromEntries(Object.entries(prov).map(([k, p]) => [k, p.ready()])), pick = s => { if (!Object.hasOwn(prov, s)) throw new Error('Этого источника нет в мобильной версии'); return prov[s]; };
+  const NAMES = { youtube: ['ytKey'], jamendo: ['jmId'], audius: ['audiusToken'] }, none = async () => {};
+  const api = {
+    mobile: true, ytOrigin: 'https://com.spotifaz.player', ytPage: '/player.html',
+    async init() {
+      const look = await ready; secret = read('keys', {}); mem = read('cache', {}); state = { liked: [], playlists: [], history: [], lyrics: {}, sync: {}, found: [], settings: {}, ...read('library', {}) };
+      state.settings = { volume: 1, zoom: 1, off: [], karaoke: true, ...state.settings, volume: 1, lyrics: false, sz: false, szAuto: false }; return { state, look, keys: isReady(), port: 0 };
+    },
+    async save(s) { state = s; write('library', s); }, async stream(t) { return pick(t.source).stream(t); }, lyrics: async (t, own) => P.lyrics(fetcher, t, own), findLyrics: async q => P.findLyrics(fetcher, q),
+    async keys({ source, values }) {
+      const old = { ...secret }, next = Object.fromEntries(NAMES[source].map((k, i) => [k, String(values?.[i] || '').trim()])); secrets.set(next);
+      if (values) try { await prov[source].check(); } catch (e) { secrets.set(Object.fromEntries(Object.keys(next).map(k => [k, old[k] || '']))); throw e; } return isReady();
+    },
+    async open(u) { Native.open(key, u); },
+    async download(t) {
+      const p = pick(t.source); if (!t.canDownload || !p.download) throw new Error('Автор не разрешил скачивание'); const d = await p.download(t), name = `${t.artist.name} - ${t.title}`.replace(/[<>:"/\\|?*%#\x00-\x1f]/g, '_').slice(0, 110).replace(/[. ]+$/, '') + '.mp3';
+      const e = Native.download(key, d.url, name, d.headers?.Authorization || ''); if (e) throw new Error('Не удалось скачать: ' + e); return `Загрузки/spotiFAZ/${name}`;
+    },
+    now: (...a) => Native.now(key, ...a), account: async () => ({ name: '', mail: '' }), watch: none, notify: none, hear: none, zoom: none, spotify: none, on_playing() {}, on_find() {}, onLook(f) { window.__look = f; }
+  };
+  for (const m of ['home', 'genre', 'search']) api[m] = async a => mixed(m, Object.keys(prov).filter(k => !state.settings.off.includes(k)), a);
+  for (const m of ['playlist', 'artist']) api[m] = async (s, ...a) => pick(s)[m](...a);
+  window.ritm = api;
+  // В WebView этих объектов может не быть, кнопками в шторке управляет Android.
+  if (!('mediaSession' in navigator)) Object.defineProperty(navigator, 'mediaSession', { value: { setActionHandler() {} } }); if (!window.MediaMetadata) window.MediaMetadata = class {};
+  document.documentElement.classList.add('mobile');
+})();
+
+</script><script nonce="faz7c1e">(() => {
+  const api = window.ritm, key = t => t.source + t.id, light = matchMedia('(prefers-color-scheme: dark)'), look = () => ({ dark: light.matches, accent: light.matches ? '#a3e01c' : '#4a7300', exact: true, mica: false });
+  const link = t => t.source === 'audius' ? `https://api.audius.co/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=spotiFAZ` : t.url || null;
+  let src = '', fresh = false, moving = false, t0 = 0, at = 0, expect = null, expectAt = 0, lastBeat = -1e9;
+  // Выглядит как обычный audio, но играет системный плеер iOS.
+  const a = api.audio = {
+    paused: true, error: null, duration: NaN, volume: 1, get currentSrc() { return src; }, getAttribute: () => src || null, removeAttribute() { src = ''; t0 = 0; moving = false; }, set src(v) { src = v; fresh = true; }, get src() { return src; },
+    get currentTime() { return moving ? Math.min(a.duration || 1e9, t0 + (performance.now() - at) / 1000) : t0; }, set currentTime(v) { t0 = v; at = performance.now(); post({ cmd: 'seek', t: v }); },
+    async play() { const first = fresh; fresh = false; a.paused = false; if (first) await post({ cmd: 'play', index: qi }); else await post({ cmd: 'resume' }); a.onplay?.(); },
+    pause() { if (a.paused) return; t0 = a.currentTime; moving = false; a.paused = true; post({ cmd: 'pause' }); a.onpause?.(); }
+  };
+  api.ios = true; api.version = '1.0 для iPhone'; api.beatAlive = () => performance.now() - lastBeat < 4000;
+  api.setQueue = (list, i, one) => {
+    if (list[i]?.source !== 'youtube') { expect = key(list[i]); expectAt = Date.now(); }
+    post({ cmd: 'queue', index: i, repeat: one, queue: list.map(t => ({ key: key(t), title: t.title, artist: t.artist.name, art: t.artBig || t.art, url: link(t), duration: t.duration || 0, raw: JSON.stringify(t) })) });
+  };
+  api.download = async t => {
+    if (!t.canDownload || !['audius', 'jamendo', 'archive'].includes(t.source)) throw new Error('Автор не разрешил скачивание');
+    const url = t.source === 'audius' ? `https://api.audius.co/v1/tracks/${encodeURIComponent(t.id)}/download?app_name=spotiFAZ` : t.source === 'jamendo' ? t.downloadUrl : t.url, name = `${t.artist.name} - ${t.title}`.replace(/[<>:"/\\|?*%#\x00-\x1f]/g, '_').slice(0, 110).replace(/[. ]+$/, '') + '.mp3';
+    try { await post({ cmd: 'download', url, name, auth: '' }); } catch (e) { throw new Error(e.message || 'Файл не скачался'); } return name;
+  };
+  api.started = () => { try { queue = __boot.queue.map(x => JSON.parse(x)); qi = -1; if (queue[__boot.index]) adopt(__boot.index); } catch { queue = []; } post({ cmd: 'sync' }); };
+  window.__audio = m => {
+    if (m.ev === 'beat') { pulse = 1; lastBeat = performance.now(); return; } if (m.ev === 'seeked') return a.onseeked?.();
+    if (m.ev === 'need') return start(m.index); if (m.ev === 'error') { if (E === 'audio') failed('источник не отдал звук'); return; }
+    if (m.ev === 'queue') { queue = m.queue.map(x => JSON.parse(x)); qi = -1; expect = null; return; }
+    // Пока системный плеер не дошёл до выбранной песни, его старые сообщения не слушаем.
+    if (expect && m.key !== expect && Date.now() - expectAt < 4000) return; if (m.key === expect) expect = null;
+    if (E === 'youtube' && !m.playing || !queue[m.index] || key(queue[m.index]) !== m.key) return; adopt(m.index); if (m.loaded && !src) src = 'ios';
+    const was = !a.paused, go = !moving && m.moving; a.paused = !m.playing; moving = m.moving; t0 = m.t; at = performance.now(); a.duration = m.d || NaN;
+    if (m.playing && (go || !was)) a.onplaying?.(); else if (!m.playing && was) a.onpause?.(); a.ontimeupdate?.();
+  };
+  // Официальный плеер YouTube прямо на странице.
+  let p = null, ready = false, want = null, id = null, tell = () => {};
+  const beatYt = () => { if (ready && id) { const s = p.getPlayerState(); if (s !== 0) tell({ ev: 'time', t: p.getCurrentTime() || 0, d: p.getDuration() || 0, s, id }); } }, load = v => { want = null; id = v; p.loadVideoById(v); };
+  api.ytSend = (m, box, on) => {
+    tell = on; if (m.cmd === 'load') post({ cmd: 'stop' });
+    if (!p) {
+      if (m.cmd !== 'load') return; const d = document.createElement('div'); box.append(d); p = {}; want = m.id; id = m.id;
+      window.onYouTubeIframeAPIReady = () => { p = new YT.Player(d, { width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, fs: 0, origin: location.origin }, events: { onReady() { ready = true; if (want) load(want); }, onStateChange(e) { e.data === 0 ? tell({ ev: 'end', id }) : beatYt(); }, onError(e) { tell({ ev: 'error', code: e.data, id }); } } }); };
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { p = null; tell({ ev: 'error', code: 'net', id }); }; document.head.append(s); setInterval(beatYt, 250); return;
+    }
+    if (m.cmd === 'load') { id = m.id; ready ? load(m.id) : want = m.id; return; } if (!ready) { if (m.cmd === 'stop') want = id = null; return; }
+    if (m.cmd === 'play') p.playVideo(); if (m.cmd === 'pause') p.pauseVideo(); if (m.cmd === 'seek') p.seekTo(m.v, true); if (m.cmd === 'stop') { id = null; p.stopVideo(); }
+  };
+  document.documentElement.classList.add('ios'); light.addEventListener('change', () => window.__look?.(look())); __start('ios', look());
+})();
+
+</script><script nonce="faz7c1e">const $ = id => document.getElementById(id), api = window.ritm, audio = api.audio || $('audio');
+const I = {
+  home: '<path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z"/>', heart: '<path d="M10 16.5C4 12.5 2.5 9.8 2.5 7.3A3.8 3.8 0 0 1 10 5.6a3.8 3.8 0 0 1 7.5 1.7c0 2.5-1.500 5.200-7.500 9.200z"/>',
+  heartF: '<path class="f" d="M10 16.500C4 12.500 2.500 9.800 2.500 7.300A3.800 3.800 0 0 1 10 5.600a3.800 3.800 0 0 1 7.500 1.700c0 2.500-1.500 5.200-7.500 9.200z"/>',
+  list: '<path d="M3 5h14M3 10h8M3 15h8"/><path class="f" d="m14 10 4 2.500-4 2.500z"/>', note: '<path d="M7.500 15V4.500L16 3v10.500"/><circle cx="5.500" cy="15" r="2"/><circle cx="14" cy="13.500" r="2"/>',
+  gear: '<path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/>', plus: '<path d="M10 4v12M4 10h12"/>', x: '<path d="m5 5 10 10M15 5 5 15"/>',
+  play: '<path class="f" d="M6 3.500 16 10 6 16.500z"/>', pause: '<path class="f" d="M5.500 4h2.500v12H5.500zM12 4h2.500v12H12z"/>', prev: '<path class="f" d="M16 4v12l-9-6z"/><path d="M4.500 4v12"/>', next: '<path class="f" d="M4 4v12l9-6z"/><path d="M15.500 4v12"/>',
+  repeat: '<path d="M4 9V7.500A2.500 2.500 0 0 1 6.500 5H16M13.500 2.500 16 5l-2.500 2.500M16 11v1.500a2.500 2.500 0 0 1-2.500 2.500H4M6.500 17.500 4 15l2.500-2.500"/>', down: '<path d="M10 3v10M5.500 9 10 13.500 14.500 9M4 17h12"/>',
+  text: '<path stroke-width="1.900" d="M4 6V4h12v2M10 4v12.500M7.500 16.500h5"/>', vol: '<path class="f" d="M3 8v4h3l4 3.500v-11L6 8z"/><path d="M13 7.500a3.500 3.500 0 0 1 0 5M15.500 5a7 7 0 0 1 0 10"/>', mute: '<path class="f" d="M3 8v4h3l4 3.500v-11L6 8z"/><path d="m13.500 8 4 4M17.500 8l-4 4"/>',
+  mic: '<rect x="7" y="2.500" width="6" height="9.500" rx="3"/><path d="M4.500 9.500a5.500 5.500 0 0 0 11 0M10 15v2.500M7 17.500h6"/>',
+  chev: '<path d="m8 5 5 5-5 5"/>', back: '<path d="M16.500 10h-13M9 4.500 3.500 10 9 15.500"/>', find: '<circle cx="8.500" cy="8.500" r="5"/><path d="m12.500 12.500 4.500 4.500"/>',
+  more: '<circle class="f" cx="4.500" cy="10" r=".8"/><circle class="f" cx="10" cy="10" r=".8"/><circle class="f" cx="15.500" cy="10" r=".8"/>', user: '<circle cx="10" cy="7" r="3.500"/><path d="M3.500 17c.8-3.500 3.400-5 6.500-5s5.700 1.500 6.500 5"/>'
+};
+const svg = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${I[n]}</svg>`; return t.content.firstChild; };
+function el(tag, cls, text, on) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (on) e.onclick = on; if (tag === 'button') e.type = 'button'; return e; }
+function pic(node, url, icon = 'note') {
+  node.replaceChildren(svg(icon));
+  if (url) { const i = new Image(); i.alt = ''; i.draggable = false; i.onload = () => node.replaceChildren(i); i.src = url; }
+  return node;
+}
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const long = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? `${h} ч ${m % 60} мин` : `${m} мин`; };
+const songs = n => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'песня' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'песни' : 'песен'}`; };
+const SRC = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud', audius: 'Audius', jamendo: 'Jamendo', archive: 'Internet Archive' };
+Object.assign(I, {
+  youtube: '<rect x="2.500" y="3.500" width="15" height="10.500" rx="2"/><path class="f" d="m8.500 6.500 4 2.250-4 2.250z"/><path d="M7 17h6"/>', spotify: '<path d="M3 12v-1.500a7 7 0 0 1 14 0V12"/><rect x="3" y="11.500" width="3.500" height="5.500" rx="1.500"/><rect x="13.500" y="11.500" width="3.500" height="5.500" rx="1.500"/>',
+  soundcloud: '<path d="M6 15.500a3.500 3.500 0 0 1-.3-7A4.800 4.800 0 0 1 15 9.300a3.200 3.200 0 0 1-.5 6.200z"/>', audius: '<path d="M4 8v4M8 4.500v11M12 7v6M16 5.500v9"/>', jamendo: '<circle cx="10" cy="10" r="7.200"/><circle cx="10" cy="10" r="2.200"/>', archive: '<path d="M3 4h14v3.500H3zM4.200 7.500V16h11.600V7.500M8 11h4"/>'
+});
+function badge(s) { const b = el('span', 'src'); b.append(svg(s)); b.title = SRC[s]; b.setAttribute('role', 'img'); b.setAttribute('aria-label', SRC[s]); return b; }
+function named(cls, s, text) { const n = el('span', cls + ' named'); n.append(badge(s), el('span', '', text)); return n; }
+const GENRES = [['Pop', 'Поп'], ['Hip-Hop/Rap', 'Хип-хоп и рэп', 'Hip Hop'], ['Electronic', 'Электроника'], ['House', 'Хаус'], ['Techno', 'Техно'], ['Drum & Bass', 'Драм-н-бейс'], ['Rock', 'Рок'], ['Metal', 'Метал'], ['Alternative', 'Альтернатива'], ['R&B/Soul', 'R&B и соул', 'R&B'], ['Lo-Fi', 'Лоу-фай', 'Lofi'], ['Ambient', 'Эмбиент'], ['Jazz', 'Джаз'], ['Classical', 'Классика'], ['Soundtrack', 'Саундтреки']];
+
+let S, keys, route = { name: 'home' }, viewId = 0, queue = [], qi = -1, track = null, playId = 0, hls = null, repeat = false, ly = null, lyNow = -1, lyScroll = 0, seeking = false, fails = 0, port = 0, filter = '';
+const same = (a, b) => !!a && !!b && a.id === b.id && a.source === b.source;
+const isLiked = t => S.liked.some(x => same(x, t));
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => api.save(S).catch(e => toast(e.message)), 250); };
+let toastT; function toast(m) { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 4500); }
+
+function applyLook(l) {
+  const r = document.documentElement; r.classList.toggle('dark', l.dark); r.classList.toggle('mica', l.mica);
+  let [R, G, B] = [1, 3, 5].map(i => parseInt(l.accent.slice(i, i + 2), 16));
+  const mix = (c, to, k) => Math.round(c + (to - c) * k);
+  if (l.exact) { /* цвет уже подобран под тему */ } else if (l.dark) [R, G, B] = [R, G, B].map(c => mix(c, 255, .35)); else [R, G, B] = [R, G, B].map(c => mix(c, 0, .12));
+  r.style.setProperty('--accent', `rgb(${R},${G},${B})`);
+  r.style.setProperty('--onAccent', R * .299 + G * .587 + B * .114 > 140 ? '#000' : '#fff');
+}
+
+/* ---------- навигация ---------- */
+function navItem(icon, label, r, art) {
+  const b = el('button', 'nav', null, () => go(r)); b.append(art !== undefined ? pic(el('span', 'pic'), art, 'list') : svg(icon), el('span', '', label)); b.title = label;
+  if (route.name === r.name && route.id === r.id) { b.classList.add('on'); b.setAttribute('aria-current', 'page'); } return b;
+}
+// Объёмные цветные значки меню: [градиенты], рисунок. Градиент: имя, верхний цвет, нижний цвет.
+const COLOR = {
+  home: [[['w', '#f4f6f8', '#b4bcc6'], ['r', '#ffb057', '#e2571e'], ['d', '#4a9fe8', '#1260b4']], '<path fill="url(#w)" d="M5 10.500 12 4.500l7 6V20a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 20z"/><path fill="url(#d)" d="M9.700 21.500V15a1 1 0 0 1 1-1h2.600a1 1 0 0 1 1 1v6.500z"/><path fill="url(#r)" d="M10.900 2.700a1.700 1.700 0 0 1 2.200 0l9 7.800a1.350 1.350 0 0 1-1.750 2.050L12 5.400l-8.350 7.150A1.350 1.350 0 0 1 1.900 10.500z"/>'],
+  heart: [[['a', '#ff8a9a', '#e0245e'], ['b', '#ff5f7e', '#b3124a']], '<path fill="url(#b)" d="M12 21.300c-.4 0-.8-.15-1.100-.45L3.600 13.500A5.700 5.700 0 0 1 11.700 5.500l.3.300.3-.3a5.700 5.700 0 0 1 8.100 8l-7.300 7.350c-.3.300-.7.450-1.100.45z"/><path fill="url(#a)" d="M12 5.800l.3-.3a5.700 5.700 0 0 1 8.100 8l-3.100 3.100L8.200 9.600z"/>'],
+  clock: [[['a', '#5cc8f5', '#0a63b8'], ['f', '#ffffff', '#d5e3ef'], ['g', '#3fd0c0', '#0b8a8f']], '<circle fill="url(#a)" cx="13" cy="11" r="9"/><path fill="url(#g)" d="M13 2a9 9 0 0 1 9 9h-9z"/><circle fill="url(#f)" cx="9.500" cy="14.500" r="7.500"/><path fill="none" stroke="#3b4a5a" stroke-width="1.600" d="M9.500 10.200v4.600h3.400"/>'],
+  disc: [[['a', '#5b6472', '#23272f'], ['c', '#c79bff', '#6d35d9'], ['n', '#ff9ad0', '#c42b86']], '<circle fill="url(#a)" cx="10.500" cy="13" r="9"/><circle fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".8" cx="10.500" cy="13" r="6.400"/><circle fill="url(#c)" cx="10.500" cy="13" r="3.900"/><circle fill="#fff" cx="10.500" cy="13" r="1.100"/><path fill="url(#n)" d="M16.200 2.900 21.600 1.600a.8.800 0 0 1 1 .8v2.500a.8.800 0 0 1-.6.800L18 6.700V14a2.900 2.500 0 1 1-1.800-2.300z"/>'],
+  wave: [[['a', '#3fd9b8', '#0a7c86'], ['b', '#ffffff', '#cfeeee']], '<circle fill="url(#a)" cx="12" cy="12" r="10"/><g fill="url(#b)"><rect x="5.800" y="10" width="2" height="4" rx="1"/><rect x="9" y="7" width="2" height="10" rx="1"/><rect x="12.200" y="9" width="2" height="6" rx="1"/><rect x="15.400" y="6.500" width="2" height="11" rx="1"/></g>'],
+  cog: [[['a', '#aab4c0', '#59636f'], ['c', '#6cc3f7', '#0f62b5']], (() => { let p = ''; for (let i = 0; i < 8; i++) p += `<rect fill="url(#a)" x="9.700" y="1.500" width="4.600" height="6" rx="1.400" transform="rotate(${i * 45} 12 12)"/>`; return p; })() + '<circle fill="url(#a)" cx="12" cy="12" r="7.900"/><circle fill="#fff" cx="12" cy="12" r="4.300"/><circle fill="url(#c)" cx="12" cy="12" r="3.200"/>']
+};
+function colorIcon(n) {
+  const [g, d] = COLOR[n], id = k => `ci-${n}-${k}`, t = document.createElement('template');
+  t.innerHTML = `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><defs>${g.map(([k, x, y]) => `<linearGradient id="${id(k)}" gradientUnits="userSpaceOnUse" x1="7" y1="2" x2="15" y2="22"><stop stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient>`).join('')}</defs>${d.replace(/url\(#(\w)\)/g, (m, k) => `url(#${id(k)})`)}</svg>`;
+  return t.content.firstChild;
+}
+const uniq = l => { const seen = new Set(); return l.filter(t => !seen.has(t.source + t.id) && seen.add(t.source + t.id)); };
+function drawNav() {
+  $('navMain').replaceChildren(...[['home', 'Главная', 'home'], ['heart', 'Любимые песни', 'liked'], ['clock', 'История', 'history'], ['disc', 'Стили музыки', 'genres'], ...(api.mobile ? [] : [['wave', 'Что играет', 'shazam']]), ['cog', 'Настройки', 'settings']].map(([i, l, n]) => { const b = navItem('note', l, { name: n }); b.firstChild.replaceWith(colorIcon(i)); if (n === 'genres' && route.name === 'genre') b.classList.add('on'); return b; }));
+  drawRecent();
+  $('navPl').replaceChildren(...(S.playlists.length ? S.playlists.map(p => { const b = navItem('', p.name, { name: 'mine', id: p.id }, p.tracks[0]?.art || null); b.oncontextmenu = e => { e.preventDefault(); plMenu(p, e.clientX, e.clientY); }; return b; }) : [el('div', 'empty', 'Нажмите +, чтобы создать первый плейлист')]));
+}
+function drawRecent() {
+  const l = uniq(S.history).slice(0, 5); $('allHist').hidden = !l.length;
+  $('navHist').replaceChildren(...(l.length ? l.map((t, i) => { const b = el('button', 'nav two', null, () => same(t, track) ? toggle() : playFrom(l, i)), n = el('span'); n.append(el('b', '', t.title), el('small', '', t.artist.name)); b.append(pic(el('span', 'pic'), t.art), n); b.title = `Играть: ${t.title}`; b.oncontextmenu = e => { e.preventDefault(); trackMenu(t, e.clientX, e.clientY); }; return b; }) : [el('div', 'empty', 'Здесь появятся песни, которые вы слушали')]));
+}
+let logged = 0; function logPlay() { if (!track || logged === playId) return; logged = playId; if (same(S.history[0], track)) S.history[0].at = Date.now(); else S.history.unshift({ ...track, at: Date.now() }); S.history.length = Math.min(S.history.length, 500); save(); drawRecent(); }
+let past = [];
+function go(r, back) { if (!back && !(r.name === route.name && r.id === route.id)) { past.push(route); past = past.slice(-50); } route = r; filter = ''; if (r.name !== 'search') $('search').value = ''; $('back').disabled = !past.length; drawNav(); draw(); }
+const put = (...n) => { $('view').replaceChildren(...n); };
+function message(title, text, btn, on) { const m = el('div', 'msg'); m.append(el('b', '', title), text); if (btn) { m.append(document.createElement('br')); m.append(el('button', 'btn', btn, on)); } return m; }
+
+async function draw() {
+  const id = ++viewId, r = route; $('view').scrollTop = 0;
+  const load = async (title, fn, show) => {
+    put(...(title ? [el('h1', '', title)] : []), el('div', 'msg', 'Загрузка…'));
+    try { const d = await fn(); if (id === viewId) show(d); }
+    catch (e) { if (id === viewId) put(...(title ? [el('h1', '', title)] : []), message('Не получилось загрузить', e.message, /Client ID|ключ/.test(e.message) ? 'Открыть настройки' : 'Повторить', () => /Client ID|ключ/.test(e.message) ? go({ name: 'settings' }) : draw())); }
+  };
+  const feed = title => d => {
+    const out = [el('h1', '', title)];
+    const has = Object.keys(SRC).filter(s => [...d.tracks, ...d.playlists].some(x => x.source === s)); if (!has.includes(filter)) filter = '';
+    if (has.length > 1) { const f = el('div', 'chips'); for (const s of ['', ...has]) { const b = el('button', 'chip' + (s === filter ? ' on' : ''), null, () => { filter = s; feed(title)(d); }); if (s) b.append(svg(s)); b.append(s ? SRC[s] : 'Все'); b.setAttribute('aria-pressed', s === filter); f.append(b); } out.push(f); }
+    for (const p of d.problems || []) out.push(el('p', 'note', p));
+    const all = d; d = filter ? { ...d, tracks: d.tracks.filter(t => t.source === filter), playlists: d.playlists.filter(t => t.source === filter) } : d;
+    if (d.tracks.length && api.mobile) out.push(el('h3', '', 'Песни'), ...table(d.tracks.slice(0, 40)));
+    if (d.playlists.length) { const c = el('div', 'cards'); c.append(...d.playlists.map(card)); out.push(el('h3', '', 'Альбомы и плейлисты'), c); }
+    if (d.tracks.length && !api.mobile) out.push(el('h3', '', 'Песни'), ...table(d.tracks));
+    if (!d.playlists.length && !d.tracks.length) out.push(message('Ничего не нашлось', 'Попробуйте другой запрос или подключите ещё источники в настройках.', 'Открыть настройки', () => go({ name: 'settings' })));
+    put(...out); d = all;
+  };
+  if (r.name === 'home') return load('Сейчас слушают', () => api.home(), feed('Сейчас слушают'));
+  if (r.name === 'genre') { const g = GENRES.find(x => x[0] === r.id); return load(g[1], () => api.genre(g[0]), feed(g[1])); }
+  if (r.name === 'search') return load(`Поиск: ${r.id}`, () => api.search(r.id), feed(`Поиск: ${r.id}`));
+  if (r.name === 'liked') return album({ kind: 'Плейлист', title: 'Любимые песни', tracks: S.liked, icon: 'heartF', empty: 'Нажмите на сердечко у песни, и она появится здесь.' });
+  if (r.name === 'history') return history();
+  if (r.name === 'shazam') return shazam();
+  if (r.name === 'genres') { const g = el('div', 'gens'); g.append(...GENRES.map((x, i) => { const b = el('button', 'gen', null, () => go({ name: 'genre', id: x[0] })), k = el('span', 'gi'); k.style.background = `hsl(${i * 47 % 360} 55% 48%)`; k.append(svg('note')); b.append(k, el('b', '', x[1]), svg('chev')); return b; })); return put(el('h1', '', 'Стили музыки'), g); }
+  if (r.name === 'mine') { const p = S.playlists.find(x => x.id === r.id); return p ? album({ kind: 'Плейлист', title: p.name, tracks: p.tracks, art: p.tracks[0]?.artBig, mine: p, empty: 'Найдите песню и выберите «Добавить в плейлист» в её меню.' }) : go({ name: 'home' }); }
+  if (r.name === 'coll') return load('', () => api.playlist(r.coll.source, r.coll.id), t => album({ kind: r.coll.album ? 'Альбом' : 'Плейлист', title: r.coll.title, owner: r.coll.owner, about: r.coll.description, art: r.coll.art, tracks: t, coll: r.coll, empty: 'В этом плейлисте нет доступных песен.' }));
+  if (r.name === 'artist') return load('', () => api.artist(r.source, r.id, r.artist.name), t => album({ kind: 'Исполнитель', title: r.artist.name, art: r.artist.avatar, round: true, tracks: t, empty: 'У исполнителя нет доступных песен.' }));
+  if (r.name === 'settings') return settings();
+}
+function history() {
+  const out = [el('h1', '', 'История')]; if (!S.history.length) return put(...out, message('Вы ещё ничего не слушали', 'Включите любую песню, и она появится здесь.'));
+  const all = uniq(S.history), day = d => { const n = new Date(), y = new Date(n - 864e5); return d.toDateString() === n.toDateString() ? 'Сегодня' : d.toDateString() === y.toDateString() ? 'Вчера' : d.toLocaleDateString('ru', { day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); };
+  out.push(el('button', 'btn', 'Очистить историю', async () => { if (await ask('Очистить историю?', 'Список прослушанных песен будет удалён. Плейлисты и любимые останутся.', null, 'Очистить')) { S.history = []; save(); drawNav(); draw(); } }));
+  let last = ''; all.forEach((t, i) => { const d = day(new Date(t.at)); if (d !== last) { last = d; out.push(el('h3', '', d)); } out.push(row(t, i, all)); }); put(...out);
+}
+function card(c) {
+  const b = el('button', 'card', null, () => go({ name: 'coll', id: c.source + c.id, coll: c }));
+  b.append(pic(el('div', 'pic'), c.art, 'list'), named('cardT', c.source, c.title), el('small', '', `${c.album ? 'Альбом' : 'Плейлист'} · ${c.owner}`)); b.title = c.title; return b;
+}
+
+/* ---------- страница альбома ---------- */
+function tone(url, node) {
+  node.forEach(n => n.style.setProperty('--tone', 'var(--accent)')); if (!url) return;
+  const i = new Image(); i.crossOrigin = 'anonymous';
+  i.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let a = [0, 0, 0], w = 0; for (let k = 0; k < d.length; k += 4) { const s = Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]) + 6; w += s; for (let j = 0; j < 3; j++) a[j] += d[k + j] * s; } node.forEach(n => n.style.setProperty('--tone', `rgb(${a.map(v => Math.round(v / w))})`)); } catch {} };
+  i.src = url;
+}
+function album(a) {
+  const hero = el('div', 'hero'), info = el('div'), acts = el('div', 'acts');
+  const total = a.tracks.reduce((s, t) => s + t.duration, 0);
+  info.append(el('span', '', a.kind), el('h1', '', a.title)); if (a.about) info.append(el('p', '', a.about));
+  info.append(el('p', '', [a.owner, songs(a.tracks.length), a.tracks.length && long(total)].filter(Boolean).join(' · ')));
+  hero.append(pic(el('div', 'pic' + (a.round ? ' round' : '')), a.art, a.icon || (a.round ? 'user' : 'list')), info);
+  const pb = el('button', 'bigPlay', null, () => a.tracks.some(t => same(t, track)) ? toggle() : playFrom(a.tracks, 0)); pb.disabled = !a.tracks.length; pb.id = 'albumPlay'; pb.dataset.in = JSON.stringify(a.tracks.map(t => t.source + t.id)); acts.append(pb);
+  if (a.coll) acts.append(el('button', 'btn', 'Сохранить себе', () => { S.playlists.unshift({ id: crypto.randomUUID(), name: a.coll.title, tracks: a.tracks.slice() }); save(); drawNav(); toast('Плейлист сохранён'); }));
+  if (a.mine) { const m = el('button', 'icon', null, e => { const r = e.currentTarget.getBoundingClientRect(); plMenu(a.mine, r.left, r.bottom + 4); }); m.append(svg('more')); m.title = 'Действия с плейлистом'; m.setAttribute('aria-label', m.title); acts.append(m); }
+  tone(a.art, [hero, acts]);
+  put(hero, acts, ...(a.tracks.length ? table(a.tracks, a.mine) : [message('Здесь пока пусто', a.empty)])); syncPlay();
+}
+function table(list, mine) {
+  const h = el('div', 'tr th'); h.append(el('span', '', '№'), el('span'), el('span', '', 'Название'), el('span', 'tg', 'Стиль'), el('span'), el('span', 'td', 'Время'), el('span')); h.firstChild.style.textAlign = 'center';
+  return [h, ...list.map((t, i) => row(t, i, list, mine))];
+}
+function row(t, i, list, mine) {
+  const r = el('div', 'tr'); r.dataset.key = t.source + t.id; if (same(t, track)) r.classList.add('on');
+  const play = () => same(t, track) ? toggle() : playFrom(list, i);
+  const n = el('button', 'num', null, play); n.append(el('i', '', i + 1), svg('play')); n.setAttribute('aria-label', `Играть: ${t.title}`);
+  const names = el('div'); names.style.minWidth = 0; names.append(named('tt', t.source, t.title), el('button', 'ta', t.artist.name, () => openArtist(t)));
+  const like = el('button', 'icon', null, () => toggleLike(t)); like.dataset.like = r.dataset.key; paintLike(like, t);
+  const more = el('button', 'icon', null, e => { const b = e.currentTarget.getBoundingClientRect(); trackMenu(t, b.right - 210, b.bottom, mine); }); more.append(svg('more')); more.title = 'Ещё'; more.setAttribute('aria-label', 'Ещё');
+  r.append(n, pic(el('span', 'pic'), t.art), names, el('span', 'tg', t.genre), like, el('span', 'td', fmt(t.duration)), more);
+  if (api.mobile) r.onclick = e => { if (!e.target.closest('button')) play(); };
+  r.ondblclick = e => { if (!e.target.closest('button')) playFrom(list, i); }; r.oncontextmenu = e => { e.preventDefault(); trackMenu(t, e.clientX, e.clientY, mine); };
+  return r;
+}
+const openArtist = t => t.source === 'archive' ? go({ name: 'search', id: t.artist.name }) : go({ name: 'artist', id: t.artist.id, source: t.source, artist: t.artist });
+
+/* ---------- меню и плейлисты ---------- */
+function menu(x, y, items) {
+  const m = $('menu'); m.replaceChildren(...items.map(i => { if (!i) return el('hr'); const b = el('button', '', i[0], () => { m.hidden = true; i[1](); }); b.setAttribute('role', 'menuitem'); return b; }));
+  m.hidden = false; const r = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px'; m.querySelector('button').focus();
+}
+function trackMenu(t, x, y, mine) {
+  const add = p => { if (p.tracks.some(z => same(z, t))) return toast('Эта песня уже есть в плейлисте'); p.tracks.push(t); save(); drawNav(); toast(`Добавлено в «${p.name}»`); };
+  menu(x, y, [
+    ['Играть следующей', () => { if (!track) return playFrom([t], 0); queue.splice(qi + 1, 0, t); api.setQueue?.(queue, qi, repeat); $('next').disabled = false; toast('Песня сыграет следующей'); }], null,
+    ['Добавить в плейлист…', () => menu(x, y, [['Новый плейлист', async () => { const p = await createPl(false); if (p) add(p); }], ...(S.playlists.length ? [null] : []), ...S.playlists.map(p => [p.name, () => add(p)])])],
+    ...(mine ? [['Убрать из плейлиста', () => { mine.tracks = mine.tracks.filter(z => !same(z, t)); save(); drawNav(); draw(); }]] : []),
+    null, ['Открыть исполнителя', () => openArtist(t)], ...(t.link ? [[`Открыть в ${SRC[t.source]}`, () => api.open(t.link)]] : []), ...(t.canDownload ? [['Скачать', () => download(t)]] : [])
+  ]);
+}
+function plMenu(p, x, y) {
+  menu(x, y, [['Переименовать', async () => { const n = await ask('Переименовать плейлист', '', p.name, 'Сохранить'); if (n) { p.name = n; save(); drawNav(); if (route.id === p.id) draw(); } }],
+  ['Удалить', async () => { if (await ask('Удалить плейлист?', `«${p.name}» исчезнет без возможности восстановления.`, null, 'Удалить')) { S.playlists = S.playlists.filter(z => z !== p); save(); if (route.id === p.id) go({ name: 'home' }); else drawNav(); } }]]);
+}
+function ask(title, text, value, ok) {
+  return new Promise(res => {
+    const d = $('dlg'), i = $('dlgI'); $('dlgT').textContent = title; $('dlgP').textContent = text; $('dlgP').hidden = !text; i.hidden = value === null; i.value = value || ''; $('dlgOk').textContent = ok; d.returnValue = '';
+    $('dlgNo').onclick = () => d.close('no'); d.onclose = () => res(d.returnValue === 'ok' ? (value === null ? true : i.value.trim() || null) : null); d.showModal(); if (value !== null) i.select();
+  });
+}
+async function createPl(open = true) { const n = await ask('Новый плейлист', '', 'Мой плейлист', 'Создать'); if (!n) return null; const p = { id: crypto.randomUUID(), name: n, tracks: [] }; S.playlists.push(p); save(); open ? go({ name: 'mine', id: p.id }) : drawNav(); return p; }
+function paintLike(b, t) { const on = isLiked(t); b.replaceChildren(svg(on ? 'heartF' : 'heart')); b.classList.toggle('on', on); b.title = on ? 'Убрать из любимых' : 'Добавить в любимые'; b.setAttribute('aria-label', b.title); }
+function toggleLike(t) {
+  if (!t) return; if (isLiked(t)) S.liked = S.liked.filter(x => !same(x, t)); else S.liked.unshift(t); save();
+  document.querySelectorAll('[data-like]').forEach(b => { if (b.dataset.like === t.source + t.id) paintLike(b, t); }); if (same(t, track)) paintLike($('like'), t); if (route.name === 'liked') draw();
+}
+
+/* ---------- плеер ---------- */
+/* Звук проходит через анализатор: он ловит удары баса, под них растёт обложка. */
+let V = .8, muted = false, ctx = null, gain = null, an = null, buf = null, base = 0, hit = 0, pulse = 0, beatAt = 0;
+if (!api.mobile) audio.crossOrigin = 'anonymous';
+function graph() {
+  if (api.mobile) return; // на телефоне Web Audio засыпает вместе с экраном
+  if (!ctx) { ctx = new AudioContext(); const s = ctx.createMediaElementSource(audio), low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 140; an = ctx.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(1024); gain = ctx.createGain(); gain.gain.value = muted ? 0 : V; s.connect(low); low.connect(an); s.connect(gain); gain.connect(ctx.destination); }
+  if (ctx.state !== 'running') ctx.resume();
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function beat(ms) {
+  const dt = Math.min(100, ms - beatAt); beatAt = ms; pulse *= Math.exp(-dt / 170); let k = 0;
+  if (track && !paused() && !calm.matches) {
+    if (E === 'audio' && an) { an.getFloatTimeDomainData(buf); let e = 0; for (const x of buf) e += x * x; e = Math.sqrt(e / buf.length); if (e > .012 && e > base * 1.25 && ms - hit > 230) { hit = ms; pulse = 1; } base += (e - base) * Math.min(1, dt / 450); k = pulse; }
+    else if (E === 'audio' && api.beatAlive?.()) k = pulse;
+    else if (E !== 'audio' || api.mobile) k = .3 + .3 * Math.sin(now() * Math.PI);
+  }
+  const c = (1 + k * .12).toFixed(4); if (c !== beat.c) { beat.c = c; $('cvPic').style.transform = `scale(${c})`; $('cvBack').style.opacity = .55 + k * .45; $('bPic').style.transform = `scale(${(1 + k * .07).toFixed(4)})`; }
+}
+
+/* Три способа воспроизведения: обычный звук, видимый плеер YouTube и приложение Spotify. */
+let E = 'audio', ext = { paused: true, t: 0, d: 0, at: 0 }, yt = null, ytReady = false, ytQueue = [], spAt = 0, ended = 0, broken = false;
+const paused = () => E === 'audio' ? audio.paused : ext.paused;
+const now = () => E === 'audio' ? audio.currentTime : ext.paused ? ext.t : Math.min(ext.d || 1e9, ext.t + (performance.now() - ext.at) / 1000);
+const report = o => { const was = ext.paused; Object.assign(ext, o, { at: performance.now() }); if (ext.paused !== was) syncPlay(); };
+const ytHost = () => api.ytOrigin || 'http://' + '127.0.0.1:' + port;
+function ytSend(m) { if (api.ytSend) return api.ytSend(m, $('video'), onYt); if (!yt) { yt = el('iframe'); yt.title = 'Плеер YouTube'; yt.allow = 'autoplay; encrypted-media; fullscreen'; yt.src = ytHost() + (api.ytPage || '/player'); yt.onload = () => { ytReady = true; ytQueue.splice(0).forEach(ytSend); }; $('video').append(yt); } ytReady ? yt.contentWindow.postMessage(m, ytHost()) : ytQueue.push(m); }
+const YTERR = { 100: 'видео удалено или скрыто', 101: 'владелец запретил показ вне YouTube', 150: 'владелец запретил показ вне YouTube', 153: 'YouTube не опознал приложение (ошибка 153)', net: 'нет связи с YouTube' };
+addEventListener('message', e => { if (yt && e.source === yt.contentWindow && e.origin === ytHost()) onYt(e.data); });
+function onYt(m) {
+  if (E !== 'youtube') return; if (m.id !== track?.id && m.code !== 'net') return;
+  if (m.ev === 'time') { if (m.s === 1) { fails = 0; logPlay(); if (switching) { switching = false; syncPlay(); } } report({ t: m.t, d: m.d, paused: m.s !== 1 && m.s !== 3 }); } else if (m.ev === 'end') { report({ paused: true }); onEnded(); } else if (m.ev === 'error') failed(YTERR[m.code] || `ошибка YouTube ${m.code}`);
+}
+const sp = (cmd, v) => { spAt = Date.now(); return api.spotify(cmd, v).catch(e => toast(e.message)); };
+setInterval(async () => {
+  if (E !== 'spotify' || broken || document.hidden && ext.paused) return; const id = playId, at = Date.now(); if (at - spAt < 2000) return;
+  let s; try { s = await api.spotify('state'); } catch { return; } if (!s || id !== playId || E !== 'spotify' || spAt > at) return;
+  if (s.paused && !ext.paused && now() > ext.d - 4) { report({ paused: true }); return finish(); } report(s);
+}, 3000);
+function finish() { if (ended !== playId) { ended = playId; onEnded(); } }
+function resume() { switching = false; if (E === 'audio') graph(); if (E === 'audio') return audio.play().catch(e => failed(e.message)); report({ t: now(), paused: false }); E === 'youtube' ? ytSend({ cmd: 'play' }) : sp('resume'); }
+function halt() { switching = false; if (E === 'audio') return audio.pause(); report({ t: now(), paused: true }); E === 'youtube' ? ytSend({ cmd: 'pause' }) : sp('pause'); }
+function seekTo(v) { if (E === 'audio') { audio.currentTime = v; return; } report({ t: v }); E === 'youtube' ? ytSend({ cmd: 'seek', v }) : sp('seek', v); tick(); }
+function playFrom(list, i) { queue = list.slice(); fails = 0; start(i); }
+async function start(i) {
+  if (i < 0 || i >= queue.length) return;
+  if (E === 'youtube') ytSend({ cmd: 'stop' }); if (E === 'spotify' && !ext.paused && queue[i].source !== 'spotify') sp('pause');
+  qi = i; track = queue[i]; const t = track, id = ++playId; broken = false; switching = true; E = ['youtube', 'spotify'].includes(t.source) ? t.source : 'audio'; ext = { paused: true, t: 0, d: t.duration, at: 0 };
+  audio.pause(); hls?.destroy(); hls = null; audio.removeAttribute('src'); setTime(0, t.duration); showTrack(); loadLyrics(t);
+  api.setQueue?.(queue, qi, repeat);
+  try {
+    const s = await api.stream(t); if (id !== playId) return;
+    if (s.type === 'youtube') { ytSend({ cmd: 'vol', v: muted ? 0 : V * 100 }); ytSend({ cmd: 'load', id: s.id }); return; }
+    if (s.type === 'spotify') { switching = false; spAt = Date.now(); fails = 0; report({ t: 0, paused: false }); logPlay(); return; }
+    if (s.type === 'hls') {
+      if (!Hls.isSupported()) throw new Error('Формат этой песни не поддерживается');
+      hls = new Hls({ maxBufferLength: 60 }); hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && id === playId) failed('Поток прервался'); }); hls.loadSource(s.url); hls.attachMedia(audio);
+    } else audio.src = s.url;
+    graph(); await audio.play();
+  } catch (e) { if (id === playId && e.name !== 'AbortError') failed(e.message); }
+}
+// iPhone сам переключает песни при погашенном экране, страница только догоняет.
+function adopt(i) { if (!queue[i] || i === qi && E === 'audio') return; if (E === 'youtube') ytSend({ cmd: 'stop' }); qi = i; track = queue[i]; playId++; broken = switching = false; fails = 0; E = 'audio'; setTime(0, track.duration); showTrack(); loadLyrics(track); }
+function failed(m) {
+  switching = false;
+  if (!track) return; const t = track; playId++; broken = true; ext.paused = true; toast(`«${t.title}» не играет: ${/no supported source|failed to load/i.test(m) ? 'источник не отдал звук' : m}`);
+  if (++fails < 3 && qi < queue.length - 1) { const id = playId; setTimeout(() => { if (id === playId) start(qi + 1); }, 1500); } syncPlay();
+}
+function toggle() { if (!track) return; if (broken || E === 'audio' && (!audio.currentSrc && !hls || audio.error)) return start(qi); paused() ? resume() : halt(); }
+function prev() { if (now() > 3 || qi <= 0) seekTo(0); else start(qi - 1); }
+function next() { if (qi < queue.length - 1) start(qi + 1); }
+function showTrack() {
+  const t = track; pic($('bPic'), t.artBig || t.art); pic($('cvPic'), t.artBig || t.art); pic($('cvBack'), t.artBig || t.art); $('bTitle').textContent = t.title; $('bSrc').replaceChildren(badge(t.source)); $('npSrc').replaceChildren(badge(t.source)); $('npTitle').textContent = $('npTitle').title = t.title; $('npArtist').textContent = t.artist.name; $('bArtist').textContent = t.artist.name;
+  $('artist').hidden = false; $('artistName').textContent = t.artist.name; pic($('artistPic'), t.artist.avatar, 'user'); $('artist').title = `Открыть: ${t.artist.name}`;
+  $('srcLink').hidden = !t.link; $('srcLink').textContent = `Открыть в ${SRC[t.source]}`; paintLike($('like'), t);
+  for (const b of ['like', 'play', 'prev', 'seek', 'download']) $(b).disabled = false; $('next').disabled = qi >= queue.length - 1;
+  $('download').classList.toggle('off', !t.canDownload); $('download').title = t.canDownload ? 'Скачать песню' : noDown(t);
+  document.querySelectorAll('.tr[data-key]').forEach(r => r.classList.toggle('on', r.dataset.key === t.source + t.id)); document.title = `${t.title} · ${t.artist.name}`; showLyrics(); syncPlay();
+  navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist.name, artwork: t.artBig ? [{ src: t.artBig }] : [] });
+}
+let switching = false;
+function syncPlay() {
+  if (track) api.now?.(track.title, track.artist.name, switching || !paused(), now(), length());
+  const on = !!track && !paused(); const b = $('play'); b.replaceChildren(svg(on ? 'pause' : 'play')); b.title = on ? 'Пауза' : 'Играть'; b.setAttribute('aria-label', b.title);
+  const a = $('albumPlay'); if (a) { const here = on && JSON.parse(a.dataset.in).includes(track.source + track.id); a.replaceChildren(svg(here ? 'pause' : 'play')); a.title = here ? 'Пауза' : 'Играть'; a.setAttribute('aria-label', a.title); }
+}
+const noDown = t => ['youtube', 'spotify'].includes(t.source) ? `${SRC[t.source]} не разрешает скачивать песни` : 'Автор не разрешил скачивать эту песню';
+const length = () => E !== 'audio' ? ext.d || track?.duration || 0 : Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : track?.duration || 0;
+const fill = r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
+function setTime(c, d) { $('cur').textContent = fmt(c); $('dur').textContent = fmt(d); $('seek').value = d ? c / d * 1000 : 0; $('seek').setAttribute('aria-valuetext', fmt(c)); fill($('seek')); }
+let busy = false; async function download(t) {
+  if (!t) return; if (!t.canDownload) return toast(noDown(t)); if (busy) return toast('Дождитесь окончания текущей загрузки');
+  busy = true; toast('Скачиваю песню…'); try { const f = await api.download(t); if (f) toast(api.ios ? 'Сохранено: «Файлы» → На iPhone → spotiFAZ' : api.mobile ? `Скачивается в ${f}` : `Сохранено: ${f}`); else $('toast').hidden = true; } catch (e) { toast(e.message); } busy = false;
+}
+
+/* ---------- текст песни ---------- */
+function showLyrics() { const v = track?.source === 'youtube', on = S.settings.lyrics; $('video').hidden = !v; $('cover').hidden = v; $('lyBody').hidden = $('lyClose').hidden = !on; $('kara').hidden = !on || !lyData; $('lyTools').hidden = !on || !$('lyTools').childElementCount; $('lyTitle').textContent = on ? 'Сейчас играет' : 'Видео'; $('lyrics').hidden = !(track && (on || v)); $('banner').hidden = api.mobile ? !!track && on : !$('lyrics').hidden; document.body.classList.toggle('full', !!track && on); $('lyBtn').classList.toggle('on', on); $('lyBtn').title = on ? 'Скрыть текст песни' : 'Показать текст песни'; $('lyBtn').setAttribute('aria-pressed', on); if (!$('lyrics').hidden) { lyNow = -2; tick(); } }
+const lyKey = t => t.source + t.id;
+let lyData = null, lyEls = [], lyOff = 0, lyLen = 0;
+/* Текст без меток: раскладываем строки по песне по их длине. Клик по строке закрепляет её время, остальные подстраиваются. */
+function guessTimes(lines, d, pins) {
+  const w = lines.map(l => l.text ? l.text.length + 8 : 6), n = lines.length, p = [...pins].sort((a, b) => a[0] - b[0]);
+  if (!p.length || p[0][0] > 0) p.unshift([0, Math.min(12, d * .06, p.length ? p[0][1] * .5 : 1e9)]); if (p.at(-1)[1] < d * .95) p.push([n, d * .95]); else p.push([n, p.at(-1)[1] + 5]);
+  const out = []; for (let k = 0; k < p.length - 1; k++) { const [i, x] = p[k], [j, y] = p[k + 1]; let sum = 0; for (let q = i; q < j; q++) sum += w[q]; let c = 0; for (let q = i; q < j; q++) { out[q] = { text: lines[q].text, t: x + (y - x) * c / sum }; c += w[q]; } } return out;
+}
+/* Караоке: под словом, которое поётся сейчас, едет цветная плашка. Все цвета и координаты задаются напрямую. */
+let bar = null, bx = null, barAt = 0;
+function words(e, text) { e.setAttribute('aria-label', text); e.words = []; let n = 0; text.split(/(\s+)/).forEach(w => { if (!w.trim()) return e.append(w); const s = el('span', 'w', w); s.setAttribute('aria-hidden', 'true'); n += w.length; e.words.push({ s, end: n }); e.append(s); }); e.total = n; }
+function paint(e, k) { if (!e?.words || e.k === k) return; e.k = k; e.words.forEach(({ s }, i) => { s.style.color = k < 0 ? '' : i === k ? 'var(--onAccent)' : i < k ? 'var(--accent)' : 'var(--text)'; }); }
+function moveBar(ms) {
+  const dt = Math.min(100, ms - barAt); barAt = ms; if (!bar) return; const e = lyEls[lyNow];
+  if (!e?.words?.length || !(e.k >= 0) || !bar.isConnected) { bar.style.opacity = 0; bx = null; return; }
+  const b = $('lyBody'), o = b.getBoundingClientRect(), r = e.words[e.k].s.getBoundingClientRect(), to = [r.left - o.left - 6, r.top - o.top + b.scrollTop - 1, r.width + 12, r.height + 2], f = calm.matches || !bx ? 1 : 1 - Math.exp(-dt / 65);
+  bx = bx ? bx.map((v, i) => v + (to[i] - v) * f) : to; bar.style.opacity = 1; bar.style.transform = `translate(${bx[0].toFixed(1)}px,${bx[1].toFixed(1)}px)`; bar.style.width = bx[2].toFixed(1) + 'px'; bar.style.height = bx[3].toFixed(1) + 'px';
+}
+function syncOf() { return S.sync[lyKey(lyData.t)] ||= {}; }
+function retime() { lyLen = length(); ly = lyData.kind === 'synced' ? lyData.lines : guessTimes(lyData.lines, lyLen || lyData.t.duration || 200, S.sync[lyKey(lyData.t)]?.pins || []); lyOff = lyData.kind === 'synced' ? S.sync[lyKey(lyData.t)]?.off || 0 : 0; }
+function pin(i) {
+  const s = syncOf(), t = now(); if (lyData.kind === 'synced') s.off = Math.round((t - lyData.lines[i].t) * 10) / 10; else s.pins = [...(s.pins || []).filter(([j, x]) => j !== i && (j < i ? x < t - .3 : x > t + .3)), [i, t]];
+  save(); retime(); lyScroll = 0; lyNow = -2; tick(); drawTools(true); toast('Строка подстроена под песню');
+}
+function shift(v) { const s = syncOf(); if (lyData.kind === 'synced') s.off = Math.round(((s.off || 0) + v) * 10) / 10; else { retime(); const i = Math.max(0, lyNow); s.pins = s.pins?.length ? s.pins.map(([j, x]) => [j, Math.max(0, x + v)]) : [[i, Math.max(0, ly[i].t + v)]]; } save(); retime(); lyScroll = 0; lyNow = -2; tick(); drawTools(true); }
+/* Кнопки сдвига стоят над текстом и не прокручиваются вместе с ним. */
+function drawTools(show) {
+  const f = $('lyTools'); f.replaceChildren(); f.hidden = !show; if (!show) return;
+  f.append(el('button', 'btn', 'Позже', () => shift(.5)), el('button', 'btn', 'Раньше', () => shift(-.5)));
+  if (S.sync[lyKey(lyData.t)]) f.append(el('button', 'link', 'Сбросить', () => { delete S.sync[lyKey(lyData.t)]; save(); drawLyrics(); }));
+}
+function drawLyrics() {
+  if (!lyData) return; const on = S.settings.karaoke, b = $('lyBody'), timed = lyData.kind === 'synced', soft = !timed || lyData.loose; ly = null; lyNow = -1; lyEls = []; b.classList.toggle('kar', on);
+  $('kara').hidden = false; $('kara').classList.toggle('on', on); $('kara').setAttribute('aria-pressed', on);
+  const other = el('button', 'link', 'Не тот текст? Найти другой', () => lyFind(lyData.t, lyData.guess));
+  if (!timed && !on) { drawTools(false); b.replaceChildren(el('p', 'note', 'У этого текста нет меток времени. Нажмите «Караоке», и он пойдёт за песней.'), ...lyData.lines.map(l => el('div', 'ln plain', l.text)), other); return; }
+  retime(); lyEls = ly.map((l, i) => { const e = el('button', 'ln', null, () => { if (soft) return pin(i); seekTo(l.t + lyOff); lyScroll = 0; }); if (on) words(e, l.text || '♪'); else e.append(el('span', '', l.text || '♪')); return e; });
+  const top = []; if (soft) top.push(el('p', 'note', timed ? 'Метки от другой версии песни. Если текст спешит или отстаёт, нажмите на строку, которая поётся сейчас.' : 'Время строк примерное. Нажмите на строку, которая поётся сейчас, и текст подстроится.'));
+  drawTools(on || soft);
+  bar = null; bx = null; if (on) { bar = el('div', 'bar'); bar.style.cssText = 'position:absolute;left:0;top:0;z-index:0;border-radius:7px;background:var(--accent);opacity:0;pointer-events:none'; top.push(bar); }
+  b.replaceChildren(...top, ...lyEls, other); lyScroll = 0; lyNow = -2; tick();
+}
+async function loadLyrics(t) {
+  const id = playId; ly = null; lyData = null; lyEls = []; drawTools(false); $('kara').hidden = true; $('lyBody').classList.remove('kar'); lyNow = -1; $('lyBody').replaceChildren(el('p', 'note', 'Ищу текст…')); $('lyBody').scrollTop = 0;
+  let r; try { r = await api.lyrics(t, S.lyrics[lyKey(t)]); } catch (e) { r = { kind: 'error', text: e.message }; }
+  if (id !== playId && !same(t, track)) return; const b = $('lyBody'), guess = r.guess || `${t.artist.name} ${t.title}`;
+  if ((r.kind === 'synced' || r.kind === 'plain') && r.lines.some(l => l.text)) { lyData = { ...r, t, guess }; drawLyrics(); }
+  else if (r.kind === 'error') b.replaceChildren(el('p', 'note', `Не удалось загрузить текст. ${r.text}`), el('button', 'btn', 'Повторить', () => loadLyrics(t)));
+  else lyFind(t, guess, r.kind === 'instrumental' ? 'Это инструментальная композиция, слов нет.' : 'Автоматически текст не нашёлся. Попробуйте другое название или вставьте свой текст.');
+}
+function lyFind(t, guess, note) {
+  ly = null; lyData = null; drawTools(false); $('kara').hidden = true; $('lyBody').classList.remove('kar'); const b = $('lyBody'), f = el('form', 'lyForm'), i = el('input'), go = el('button', 'btn primary', 'Найти'), res = el('div'); i.type = 'text'; i.value = guess; i.setAttribute('aria-label', 'Исполнитель и название'); go.type = 'submit'; f.append(i, go);
+  const use = text => { S.lyrics[lyKey(t)] = text; save(); if (same(t, track)) loadLyrics(t); };
+  f.onsubmit = async e => { e.preventDefault(); const q = i.value.trim(); if (!q) return; res.replaceChildren(el('p', 'note', 'Ищу…'));
+    try { const l = await api.findLyrics(q); res.replaceChildren(...(l.length ? l.map(x => { const c = el('button', 'lyHit', null, () => use(x.text)); c.append(el('b', '', x.title), el('small', '', `${x.artist} · ${fmt(x.duration)} · ${x.synced ? 'идёт в такт' : 'без времени'}`)); return c; }) : [el('p', 'note', 'Ничего не нашлось.')])); } catch (x) { res.replaceChildren(el('p', 'note', x.message)); } };
+  const own = el('button', 'link', 'Вставить свой текст', () => { const a = el('textarea'); a.rows = 9; a.placeholder = 'Обычный текст или формат LRC: [00:12.50] строка'; a.setAttribute('aria-label', 'Текст песни'); own.replaceWith(a, el('button', 'btn', 'Сохранить текст', () => a.value.trim() && use(a.value))); a.focus(); });
+  const out = [el('p', 'note', note || 'Введите исполнителя и название.'), f, res, own]; if (S.lyrics[lyKey(t)]) out.push(el('button', 'link', 'Вернуть автоматический поиск', () => { delete S.lyrics[lyKey(t)]; save(); loadLyrics(t); })); b.replaceChildren(...out); b.scrollTop = 0;
+}
+function tick() {
+  if (!ly || $('lyrics').hidden || $('lyBody').hidden) return; if (lyData.kind !== 'synced' && Math.abs(length() - lyLen) > 2) { retime(); lyNow = -2; }
+  const c = now() + .15 - lyOff; let lo = 0, hi = ly.length; while (lo < hi) { const m = lo + hi >> 1; ly[m].t <= c ? lo = m + 1 : hi = m; } const n = lo - 1, b = $('lyBody');
+  if (n >= 0 && S.settings.karaoke) { const gap = (ly[n + 1]?.t ?? ly[n].t + 6) - ly[n].t, sing = Math.max(.4, Math.min(gap * .95, Math.max(1.4, ly[n].text.length * .13))); const e = lyEls[n]; if (e.words) { const x = (c - ly[n].t) / sing * e.total, k = e.words.findIndex(w => x < w.end); paint(e, k < 0 ? e.words.length - 1 : k); } }
+  if (n === lyNow) return; lyNow = n; lyEls.forEach((e, i) => { if (i !== n) paint(e, -1); e.classList.toggle('now', i === n); e.classList.toggle('past', i < n); }); if (n < 0) return;
+  if (Date.now() > lyScroll) b.scrollTo({ top: lyEls[n].offsetTop - b.clientHeight * .35, behavior: calm.matches ? 'auto' : 'smooth' });
+}
+let uiAt = 0; (function loop(ms) { beat(ms); moveBar(ms); if (track && !paused()) { tick(); if (E !== 'audio' && ms - uiAt > 250) { uiAt = ms; if (!seeking) setTime(now(), length()); if (E === 'spotify' && ext.d && now() >= ext.d - .3) { report({ t: ext.d, paused: true }); finish(); } } } requestAnimationFrame(loop); })(0);
+
+/* ---------- настройки ---------- */
+const CONNECT = {
+  youtube: { about: 'Почти вся известная музыка. Бесплатно, с окошком видео.', fields: ['Ключ API'], url: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com', steps: ['Откройте страницу по ссылке и войдите в Google', 'Создайте проект и нажмите «Включить» (Enable) у YouTube Data API v3', 'Откройте «Учётные данные» → «Создать» → «Ключ API»', 'Скопируйте ключ и вставьте сюда'] },
+  spotify: { about: 'Нужны подписка Premium и установленное приложение Spotify: звук идёт через него.', fields: ['Client ID'], url: 'https://developer.spotify.com/dashboard', steps: ['Откройте страницу по ссылке и создайте приложение, отметьте Web API', 'В Redirect URI впишите http://127.0.0.1:43879/callback', 'Скопируйте Client ID, вставьте сюда и войдите в открывшемся браузере'] },
+  soundcloud: { about: 'Большой каталог. Ключ выдают подписчикам Artist Pro.', fields: ['Client ID', 'Client Secret'], url: 'https://developers.soundcloud.com/docs/api/register-app', steps: ['Создайте приложение по ссылке', 'Скопируйте Client ID и Client Secret'] },
+  jamendo: { about: 'Независимые артисты, многие песни можно скачать. Ключ бесплатный.', fields: ['Client ID'], url: 'https://devportal.jamendo.com/', steps: ['Зарегистрируйтесь по ссылке и создайте приложение', 'Скопируйте Client ID'] },
+  audius: { about: 'Открытый каталог независимых артистов. Работает сразу.' }, archive: { about: 'Концерты, сетевые лейблы и старые записи. Работает сразу.' }
+};
+function setZoom(z) { document.documentElement.style.setProperty('--cap', 146 / z + 'px'); return api.zoom(z).catch(e => toast(e.message)); }
+function sizeRow() {
+  const s = el('div', 'set'), l = el('div'), c = el('div', 'chips sizes'); l.append('Размер кнопок и текста', el('small', '', '100% это размер, заданный в Windows. Здесь его можно изменить только для spotiFAZ.'));
+  for (const z of [.8, .9, 1, 1.1, 1.25, 1.4]) { const on = Math.abs((S.settings.zoom || 1) - z) < .01, b = el('button', 'chip' + (on ? ' on' : ''), Math.round(z * 100) + '%', async () => { S.settings.zoom = z; save(); await setZoom(z); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); }
+  s.append(l, c); return s;
+}
+function settings() {
+  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), sizeRow()]), el('h3', '', 'Источники музыки')];
+  for (const [s, c] of Object.entries(CONNECT)) {
+    if (!(s in keys)) continue;
+    const box = el('div', 'set'), info = el('div'), on = keys[s]; info.append(named('srcName', s, SRC[s]), el('small', '', c.about)); box.append(info);
+    if (on) {
+      const acts = el('div', 'fields'), i = el('input', 'sw'); i.type = 'checkbox'; i.checked = !S.settings.off.includes(s); i.setAttribute('role', 'switch'); i.setAttribute('aria-label', `Искать в ${SRC[s]}`);
+      i.onchange = () => { S.settings.off = S.settings.off.filter(x => x !== s); if (!i.checked) S.settings.off.push(s); api.save(S).catch(e => toast(e.message)); };
+      if (c.fields) acts.append(el('button', 'btn', 'Отключить', async () => { try { keys = await api.keys({ source: s }); settings(); } catch (e) { toast(e.message); } })); acts.append(i); box.append(acts);
+    } else {
+      const d = el('details'), l = el('ol'); d.append(el('summary', '', 'Как подключить')); l.append(...c.steps.map(x => el('li', '', x))); d.append(l, el('button', 'link', 'Открыть страницу', () => api.open(c.url))); info.append(d);
+      const f = el('form', 'fields'), ins = c.fields.map(n => { const i = el('input'); i.type = /Secret|Ключ/.test(n) ? 'password' : 'text'; i.placeholder = n; i.setAttribute('aria-label', `${SRC[s]}: ${n}`); return i; }), b = el('button', 'btn primary', 'Подключить'); b.type = 'submit';
+      f.onsubmit = async e => { e.preventDefault(); const values = ins.map(i => i.value.trim()); if (values.some(v => !v)) return toast('Заполните все поля'); b.disabled = true; b.textContent = s === 'spotify' ? 'Жду вход в браузере…' : 'Проверяю…';
+        try { keys = await api.keys({ source: s, values }); toast(`${SRC[s]} подключён`); if (route.name === 'settings') settings(); } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Подключить'; } };
+      f.append(...ins, b); box.append(f);
+    }
+    out.push(box);
+  }
+  const line = (t, d) => { const s = el('div', 'set'), l = el('div'); l.append(t, el('small', '', d)); s.append(l); return s; };
+  put(...out, el('h3', '', 'О приложении'), line('Тема и цвет', api.mobile ? 'Светлая или тёмная, как в телефоне. Кнопки зелёные, как логотип.' : 'Берутся из Windows и меняются вместе с ней.'), line(api.mobile ? `spotiFAZ ${api.version || '1.1 для Android'}` : 'spotiFAZ 1.5.3', (api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.') + ' Тексты песен: LRCLIB. Права на музыку принадлежат её авторам.')); $('view').scrollTop = top;
+}
+
+/* ---------- что играет на компьютере ---------- */
+let szList = [], szErr = '', szSaw = '', szBusy = false, szAt = 0;
+const appName = id => { const s = String(id).toLowerCase(); for (const [k, n] of [['spotify', 'Spotify'], ['msedge', 'Edge'], ['chrome', 'Chrome'], ['firefox', 'Firefox'], ['308046b0af4a39cb', 'Firefox'], ['opera', 'Opera'], ['brave', 'Brave'], ['yandex', 'Яндекс'], ['telegram', 'Telegram'], ['vlc', 'VLC'], ['zune', 'Медиаплеер'], ['itunes', 'iTunes'], ['applemusic', 'Apple Music'], ['discord', 'Discord']]) if (s.includes(k)) return n; return String(id).split(/[\\/!]/).pop().replace(/\.exe$/i, '').slice(0, 24) || 'Компьютер'; };
+const songKey = x => (x.artist + '|' + x.title).toLowerCase();
+function gotSong(x) {
+  const old = S.found.find(f => songKey(f) === songKey(x)), quiet = old && Date.now() - old.at < 6e5; S.found = S.found.filter(f => f !== old); S.found.unshift({ ...x, at: Date.now() }); S.found.length = Math.min(S.found.length, 200); save();
+  if (!quiet) api.notify(x).catch(() => {});
+}
+let szSeen = new Set();
+api.on_playing(m => {
+  szErr = m.error || ''; const sawNow = (m.seen || []).filter(x => !/ritm|spotifaz/i.test(x.app)).map(x => `${appName(x.app)}: ${({ Playing: 'играет', Paused: 'пауза', Stopped: 'остановлено', NoTitle: 'играет без названия' })[x.status] || x.status}`).join(', '), saw = sawNow !== szSaw; szSaw = sawNow; const l = (m.list || []).filter(x => !/ritm|spotifaz/i.test(x.app)).map(x => ({ title: x.title, artist: x.artist.replace(/ - Topic$/, ''), app: appName(x.app), len: x.len || 0 })), sig = JSON.stringify(l), was = JSON.stringify(szList); szList = l;
+  // Без исполнителя это обычно видео или звонок, а не песня.
+  // В браузере длинный ролик почти наверняка не песня.
+  const songs = l.filter(x => x.artist && !(x.len > 600 && /Chrome|Edge|Firefox|Opera|Brave|Яндекс/.test(x.app))); for (const x of songs) if (!szSeen.has(songKey(x))) gotSong(x); szSeen = new Set(songs.map(songKey));
+  if (route.name === 'shazam' && (sig !== was || saw || m.error) && !document.activeElement?.matches('#view input[type=password]')) shazam();
+});
+api.on_find(q => go({ name: 'search', id: q }));
+async function recordPc() {
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+  try {
+    const a = st.getAudioTracks(); if (!a.length) throw new Error('Windows не отдала звук компьютера'); const rec = new MediaRecorder(new MediaStream(a)), parts = []; rec.ondataavailable = e => parts.push(e.data);
+    const done = new Promise(r => { rec.onstop = r; }); rec.start(); await new Promise(r => setTimeout(r, 8000)); rec.stop(); await done;
+    const c = new OfflineAudioContext(1, 1, 22050), src = await c.decodeAudioData(await new Blob(parts).arrayBuffer()), o = new OfflineAudioContext(1, src.length, 22050), n = o.createBufferSource(); n.buffer = src; n.connect(o.destination); n.start();
+    const d = (await o.startRendering()).getChannelData(0); let e = 0; for (const v of d) e += v * v; if (Math.sqrt(e / d.length) < .003) return null;
+    const b = new DataView(new ArrayBuffer(44 + d.length * 2)), w = (p, s) => [...s].forEach((x, i) => b.setUint8(p + i, x.charCodeAt(0)));
+    w(0, 'RIFF'); b.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 22050, true); b.setUint32(28, 44100, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, d.length * 2, true); d.forEach((v, i) => b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+    const u = new Uint8Array(b.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
+  } finally { st.getTracks().forEach(t => t.stop()); }
+}
+async function hear(auto) {
+  if (szBusy) return; if (track && !paused()) return auto || toast(`Сейчас играет сам spotiFAZ: «${track.title}»`); szBusy = true; szAt = Date.now(); if (route.name === 'shazam') shazam();
+  try { const r = await api.hear(); if (r.song) { gotSong(r.song); if (!auto) toast(`${r.song.artist} — ${r.song.title}`.replace(' — ', ': ')); } else if (!auto) toast(r.silent ? 'На компьютере сейчас тихо' : 'Не узнал эту песню. Попробуйте на припеве'); }
+  catch (e) { if (auto) { S.settings.szAuto = false; save(); } toast(e.message.replace(/^.*NotAllowedError.*$/, 'Windows не дала доступ к звуку')); }
+  szBusy = false; if (route.name === 'shazam') shazam();
+}
+setInterval(() => { if (S?.settings.sz && S.settings.szAuto && keys.audd && !szList.length && !(track && !paused()) && Date.now() - szAt > 12e4) hear(true); }, 10000);
+function shazam() {
+  const top = $('view').scrollTop, line = (t, d, ...c) => { const s = el('div', 'set'), l = el('div'); l.append(t, el('small', '', d)); s.append(l, ...c); return s; };
+  const sw = (k, label, fn) => { const i = el('input', 'sw'); i.type = 'checkbox'; i.checked = S.settings[k]; i.setAttribute('role', 'switch'); i.setAttribute('aria-label', label); i.onchange = () => { S.settings[k] = i.checked; save(); fn?.(i.checked); }; return i; };
+  const find = x => el('button', 'btn', 'Найти в spotiFAZ', () => go({ name: 'search', id: `${x.artist} ${x.title}`.trim() }));
+  const now = szList.length ? szList.map(x => line(x.title, [x.artist, x.app].filter(Boolean).join(' · '), find(x))) : [line(S.settings.sz ? 'Сейчас ничего не играет' : 'Слежение выключено', szErr ? `Windows не отвечает: ${szErr}` : szSaw ? `Windows видит: ${szSaw}` : 'Включите песню в Spotify, браузере или другом плеере.')];
+  const hb = el('button', 'btn primary', szBusy ? 'Слушаю 8 секунд…' : 'Распознать по звуку', () => hear(false)); hb.disabled = szBusy;
+  const snd = []; if (keys.audd) snd.push(line('Узнать песню из игры, видео или стрима', '8 секунд звука компьютера отправятся в сервис AudD.', el('button', 'btn', 'Отключить', async () => { try { keys = await api.keys({ source: 'audd' }); S.settings.szAuto = false; save(); shazam(); } catch (e) { toast(e.message); } }), hb), line('Слушать автоматически', 'Раз в 2 минуты, если названия от Windows нет. Расходует запросы AudD и отправляет всё, что слышно, включая звонки.', sw('szAuto', 'Слушать автоматически')));
+  else { const b = line('Распознавать по звуку', 'Для игр, видео и стримов, где Windows не знает названия. Нужен ключ сервиса AudD, сначала дают 300 бесплатных запросов.'), f = el('form', 'fields'), i = el('input'), g = el('button', 'btn primary', 'Подключить'); i.type = 'password'; i.placeholder = 'Ключ AudD'; i.setAttribute('aria-label', 'Ключ AudD'); g.type = 'submit';
+    f.onsubmit = async e => { e.preventDefault(); if (!i.value.trim()) return toast('Вставьте ключ'); g.disabled = true; try { keys = await api.keys({ source: 'audd', values: [i.value.trim()] }); i.blur(); toast('AudD подключён'); shazam(); } catch (x) { toast(x.message); g.disabled = false; } }; f.append(i, g); b.firstChild.append(el('button', 'link', 'Получить ключ', () => api.open('https://dashboard.audd.io/'))); b.append(f); snd.push(b); }
+  const old = S.found.slice(0, 50).map(x => line(x.title, [x.artist, x.app, new Date(x.at).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · '), find(x)));
+  put(el('h1', '', 'Что играет'), el('h3', '', 'Сейчас на компьютере'), ...now, line('Следить и присылать уведомления', 'Работает, пока spotiFAZ открыт или свёрнут.', sw('sz', 'Следить и присылать уведомления', on => { api.watch(on).catch(e => toast(e.message)); szList = []; szSeen = new Set(); szErr = ''; setTimeout(() => { if (route.name === 'shazam') shazam(); }, 250); })), el('h3', '', 'По звуку'), ...snd, ...(old.length ? [el('h3', '', 'Найденные песни'), ...old] : [])); $('view').scrollTop = top;
+}
+
+/* ---------- события ---------- */
+for (const [id, i] of Object.entries({ newPl: 'plus', back: 'back', sIcon: 'find', lyClose: 'x', like: 'heart', lyBtn: 'text', repeat: 'repeat', prev: 'prev', play: 'play', next: 'next', download: 'down', mute: 'vol' })) $(id).append(svg(i));
+pic($('bPic')); for (const b of ['like', 'play', 'prev', 'next', 'download']) $(b).disabled = true;
+$('play').onclick = toggle; $('prev').onclick = prev; $('next').onclick = next; $('like').onclick = () => toggleLike(track); $('download').onclick = () => download(track); $('newPl').onclick = () => createPl();
+$('repeat').onclick = () => { repeat = !repeat; api.setQueue?.(queue, qi, repeat); $('repeat').classList.toggle('on', repeat); $('repeat').setAttribute('aria-pressed', repeat); $('repeat').title = repeat ? 'Повтор включён' : 'Повторять песню'; };
+$('back').onclick = () => { if (past.length) go(past.pop(), true); }; $('kara').append(svg('mic'), 'Караоке'); $('kara').onclick = () => { S.settings.karaoke = !S.settings.karaoke; save(); drawLyrics(); }; $('allHist').onclick = () => go({ name: 'history' }); $('account').onclick = () => go({ name: 'settings' });
+$('artist').onclick = $('npArtist').onclick = () => openArtist(track); $('srcLink').onclick = () => api.open(track.link);
+$('lyBtn').onclick = $('lyClose').onclick = () => { if (!track) toast('Включите песню, и здесь появится её текст'); S.settings.lyrics = !S.settings.lyrics; save(); showLyrics(); }; $('lyBody').onwheel = () => { lyScroll = Date.now() + 4000; };
+$('searchForm').onsubmit = e => { e.preventDefault(); const q = $('search').value.trim(); if (q) go({ name: 'search', id: q }); };
+let sT; $('search').oninput = () => { clearTimeout(sT); const q = $('search').value.trim(); if (keys.youtube && !S.settings.off.includes('youtube')) return; if (q.length > 1) sT = setTimeout(() => { if ($('search').value.trim() === q && !(route.name === 'search' && route.id === q)) go({ name: 'search', id: q }); }, 600); };
+$('seek').oninput = () => { seeking = true; const c = $('seek').value / 1000 * length(); $('cur').textContent = fmt(c); fill($('seek')); }; $('seek').onchange = () => { seekTo($('seek').value / 1000 * length()); setTime(now(), length()); seeking = false; lyScroll = 0; };
+const vol = v => { V = v; muted = false; S.settings.volume = v; $('vol').value = v * 100; fill($('vol')); paintMute(); extVol(); }; let vT; const extVol = () => { const v = muted ? 0 : V; if (E === 'youtube') ytSend({ cmd: 'vol', v: v * 100 }); if (E === 'spotify') { clearTimeout(vT); vT = setTimeout(() => sp('volume', v), 300); } }; const paintMute = () => { const m = muted || !V; if (gain) gain.gain.value = muted ? 0 : V; else if (api.mobile) audio.volume = V; $('mute').replaceChildren(svg(m ? 'mute' : 'vol')); $('mute').title = m ? 'Включить звук' : 'Выключить звук'; };
+$('vol').oninput = () => { vol($('vol').value / 100); save(); }; $('mute').onclick = () => { muted = !muted; paintMute(); extVol(); };
+audio.onplay = audio.onpause = syncPlay; audio.onplaying = () => { fails = 0; switching = false; logPlay(); syncPlay(); }; audio.ontimeupdate = () => { if (E === 'audio' && !seeking && track) setTime(audio.currentTime, length()); }; audio.onseeked = () => { tick(); if (api.mobile) syncPlay(); };
+audio.onended = () => onEnded(); function onEnded() { if (repeat) { if (E === 'spotify') return start(qi); seekTo(0); resume(); } else if (qi < queue.length - 1) next(); else syncPlay(); } audio.onerror = () => { if (track && audio.getAttribute('src')) failed('источник не отдал звук'); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu')) $('menu').hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('menu').hidden = true;
+  if (!$('menu').hidden && /Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); const b = [...$('menu').querySelectorAll('button')], i = b.indexOf(document.activeElement); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); return; }
+  if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); $('search').select(); }
+  if (e.code === 'Space' && !e.target.closest('input,button,dialog')) { e.preventDefault(); toggle(); }
+});
+for (const [a, f] of Object.entries({ play: toggle, pause: toggle, previoustrack: prev, nexttrack: next })) navigator.mediaSession.setActionHandler(a, f);
+function showAccount(a) { $('accName').textContent = a?.name || ''; $('accMail').textContent = a?.mail || 'Настройки'; pic($('accPic'), a?.avatar, 'user'); }
+api.onLook(applyLook);
+api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); go({ name: 'home' }); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
+
+</script><script nonce="faz7c1e">// Шторка меню, кнопка «Назад» и команды от Android.
+const drawer = on => { document.body.classList.toggle('drawer', on); $('scrim').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
+$('menuBtn').append(colorIcon('cog')); $('menuBtn').onclick = () => drawer(!document.body.classList.contains('drawer')); $('scrim').onclick = () => drawer(false);
+$('nav').addEventListener('click', e => { if (e.target.closest('.nav,#allHist')) drawer(false); });
+let sx = 0, sy = 0; document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = Math.abs(e.changedTouches[0].clientY - sy); if (document.body.classList.contains('drawer') && dx < -60 && dy < 50) drawer(false); }, { passive: true });
+$('searchForm').addEventListener('submit', () => $('search').blur());
+window.__back = () => {
+  if ($('dlg').open) { $('dlg').close('no'); return true; } if (!$('menu').hidden) { $('menu').hidden = true; return true; } if (document.body.classList.contains('drawer')) { drawer(false); return true; }
+  if (document.body.classList.contains('full')) { $('lyBtn').click(); return true; } if (past.length) { $('back').click(); return true; } return false;
+};
+window.__cmd = c => { if (c === 'play' && paused() || c === 'pause' && !paused()) toggle(); if (c === 'next') next(); if (c === 'prev') prev(); if (c.startsWith('seek:')) seekTo(+c.slice(5) / 1000); syncPlay(); };
+// Правила YouTube не разрешают играть видео в фоне, остальные источники продолжают играть.
+window.__bg = () => { if (E === 'youtube' && !paused()) halt(); };
+
+</script>
+</body></html>

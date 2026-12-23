@@ -1,0 +1,40 @@
+name: Собрать IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовить проект
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+      - name: Собрать
+        run: |
+          set -o pipefail
+          xcodebuild -project spotiFAZ.xcodeproj -scheme spotiFAZ -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || {
+            { echo '### Сборка не удалась'; echo '```'; grep -E 'error:|fatal' build.log | sort -u | head -60; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - name: Упаковать IPA
+        run: |
+          mkdir -p ipa/Payload
+          cp -R build/Build/Products/Release-iphoneos/spotiFAZ.app ipa/Payload/
+          APP=ipa/Payload/spotiFAZ.app
+          test -d "$APP/PlugIns/FazWidget.appex"
+          # Временная подпись только хранит запрос общей папки, настоящую ставит Sideloadly или AltStore.
+          codesign -f -s - --entitlements App.entitlements "$APP/PlugIns/FazWidget.appex"
+          codesign -f -s - --entitlements App.entitlements "$APP"
+          (cd ipa && zip -qry ../spotiFAZ.ipa Payload)
+          ls -lh spotiFAZ.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: spotiFAZ, path: spotiFAZ.ipa, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: build-log, path: build.log, if-no-files-found: ignore }
