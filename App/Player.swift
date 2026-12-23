@@ -328,7 +328,7 @@ final class Player: NSObject {
 
     func tell() {
         guard onScreen, let song else { return }
-        emit?(["ev": "state", "key": song.key, "index": index, "playing": wantsPlay, "moving": player.timeControlStatus == .playing, "t": position, "d": duration, "loaded": loaded != nil])
+        emit?(["ev": "state", "key": song.key, "index": index, "playing": wantsPlay, "moving": player.timeControlStatus == .playing, "t": position, "d": duration, "loaded": loaded != nil, "mix": tail == nil ? 0 : max(0, (mixLength > 0 ? mixLength : fade) - mixed)])
     }
 
     private func changed() {

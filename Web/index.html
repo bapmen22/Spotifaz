@@ -575,7 +575,7 @@ window.Native = {
 </script><script nonce="faz7c1e">(() => {
   const api = window.ritm, key = t => t.source + t.id, light = matchMedia('(prefers-color-scheme: dark)'), look = () => ({ dark: light.matches, accent: light.matches ? '#a3e01c' : '#4a7300', exact: true, mica: false });
   const link = t => t.source === 'audius' ? `https://api.audius.co/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=spotiFAZ` : t.url || null;
-  let src = '', fresh = false, moving = false, t0 = 0, at = 0, expect = null, expectAt = 0, lastBeat = -1e9;
+  let mixing = false, src = '', fresh = false, moving = false, t0 = 0, at = 0, expect = null, expectAt = 0, lastBeat = -1e9;
   // Выглядит как обычный audio, но играет системный плеер iOS.
   const a = api.audio = {
     paused: true, error: null, duration: NaN, volume: 1, get currentSrc() { return src; }, getAttribute: () => src || null, removeAttribute() { src = ''; t0 = 0; moving = false; }, set src(v) { src = v; fresh = true; }, get src() { return src; },
@@ -600,7 +600,7 @@ window.Native = {
     if (m.ev === 'queue') { queue = m.queue.map(x => JSON.parse(x)); qi = -1; expect = null; return; }
     // Пока системный плеер не дошёл до выбранной песни, его старые сообщения не слушаем.
     if (expect && m.key !== expect && Date.now() - expectAt < 4000) return; if (m.key === expect) expect = null;
-    if (E === 'youtube' && !m.playing || !queue[m.index] || key(queue[m.index]) !== m.key) return; if (m.index !== qi) moving = false; adopt(m.index); if (m.loaded && !src) src = 'ios';
+    if (E === 'youtube' && !m.playing || !queue[m.index] || key(queue[m.index]) !== m.key) return; if (m.index !== qi) { moving = false; mixMs = (m.mix || 0) * 1000; } if (mixing && !m.mix) settle(); mixing = m.mix > 0; adopt(m.index); if (m.loaded && !src) src = 'ios';
     const was = !a.paused, go = !moving && m.moving; a.paused = !m.playing; moving = m.moving; t0 = m.t; at = performance.now(); a.duration = m.d || NaN;
     if (m.playing && (go || !was)) a.onplaying?.(); else if (!m.playing && was) a.onpause?.(); a.ontimeupdate?.();
   };
@@ -639,11 +639,12 @@ function el(tag, cls, text, on) { const e = document.createElement(tag); if (cls
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), EASE = 'cubic-bezier(.2,.8,.2,1)';
 const move = (e, from, ms = 260) => { if (e && !calm.matches) e.animate([from, {}], { duration: ms, easing: EASE }); };
 const rise = (e, y = 14, ms) => move(e, { opacity: 0, transform: `translateY(${y}px)` }, ms), pop = (e, k = .6) => move(e, { opacity: .3, transform: `scale(${k})` }, 220);
-// Обложка сменяется без мигания: новая проявляется поверх старой.
+// Обложка сменяется без мигания: новая проявляется поверх старой. При плавном переходе она проявляется столько же, сколько нарастает звук.
+let mixMs = 0; const settle = () => ['bPic', 'cvPic', 'cvBack'].forEach(n => $(n).getAnimations({ subtree: true }).forEach(a => { if (a.id === 'mix') a.finish(); }));
 function cover(node, url) {
   const id = node.cid = (node.cid || 0) + 1; if (!url || !node.querySelector('img')) { pic(node, url); return; }
-  const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => { if (id === node.cid) node.replaceChildren(svg('note')); };
-  i.onload = () => { if (id !== node.cid) return; const old = [...node.children]; node.append(i); const done = () => old.forEach(x => x.remove()); if (calm.matches) return done(); i.animate([{ opacity: 0 }, {}], { duration: 500, easing: 'ease' }).onfinish = done; }; i.src = url;
+  const ms = mixMs, i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => { if (id === node.cid) node.replaceChildren(svg('note')); };
+  i.onload = () => { if (id !== node.cid) return; const old = [...node.children]; node.append(i); const done = () => old.forEach(x => x.remove()); if (calm.matches) return done(); const slow = ms > 1000, a = i.animate([{ opacity: 0 }, {}], { duration: slow ? ms : 500, easing: slow ? 'linear' : 'ease' }); a.id = 'mix'; a.onfinish = done; }; i.src = url;
 }
 function pic(node, url, icon = 'note') {
   const id = node.cid = (node.cid || 0) + 1;
@@ -852,7 +853,7 @@ const fadeLen = () => S.settings.fade ?? 15;
 function stopEl(e, h) { e.pause(); h?.destroy(); if (e.getAttribute('src')) { e.removeAttribute('src'); e.load(); } }
 function level(e, v) { if (e.fade) { e.fade.gain.cancelScheduledValues(0); e.fade.gain.value = v; } }
 function cutMix() {
-  if (tail) { clearTimeout(tail.end); stopEl(tail.el, tail.hls); tail = null; } if (pre) { const p = pre; pre = null; stopEl(p.el, p.hls); } level(audio, 1);
+  if (tail) { clearTimeout(tail.end); stopEl(tail.el, tail.hls); tail = null; } if (pre) { const p = pre; pre = null; stopEl(p.el, p.hls); } level(audio, 1); settle();
 }
 async function preload(t) {
   spare ||= Object.assign(new Audio(), { crossOrigin: 'anonymous', preload: 'auto' }); const p = pre = { t, el: spare, hls: null, bad: false };
@@ -876,7 +877,7 @@ function watchEnd() {
     if (tail !== mine) return; const d = Math.max(.6, Math.min(old.duration - old.currentTime || len, len)), n = 64, at = ctx.currentTime, curve = f => Float32Array.from({ length: n }, (_, i) => f(i / (n - 1) * Math.PI / 2));
     audio.fade.gain.setValueCurveAtTime(curve(Math.sin), at, d); old.fade.gain.setValueCurveAtTime(curve(Math.cos), at, d); mine.end = setTimeout(() => { if (tail === mine) cutMix(); }, d * 1000 + 150);
   }, { once: true });
-  adopt(qi + 1); switching = true; audio.play().catch(e => { if (e.name !== 'AbortError') failed(e.message); });
+  mixMs = Math.min(left, len) * 1000; adopt(qi + 1); switching = true; audio.play().catch(e => { if (e.name !== 'AbortError') failed(e.message); });
 }
 
 /* Три способа воспроизведения: обычный звук, видимый плеер YouTube и приложение Spotify. */
@@ -931,12 +932,12 @@ function toggle() { if (!track) return; if (broken || E === 'audio' && (!audio.c
 function prev() { if (now() > 3 || qi <= 0) seekTo(0); else start(qi - 1); }
 function next() { if (qi < queue.length - 1) start(qi + 1); }
 function showTrack() {
-  const t = track; for (const n of ['bPic', 'cvPic', 'cvBack']) cover($(n), t.artBig || t.art); if (showTrack.k !== t.source + t.id) { showTrack.k = t.source + t.id; for (const n of ['npTitle', 'npArtist', 'bTitle', 'bArtist']) rise($(n), 10, 340); } $('bTitle').textContent = t.title; $('bSrc').replaceChildren(badge(t.source)); $('npSrc').replaceChildren(badge(t.source)); $('npTitle').textContent = $('npTitle').title = t.title; $('npArtist').textContent = t.artist.name; $('bArtist').textContent = t.artist.name;
+  const t = track; for (const n of ['bPic', 'cvPic', 'cvBack']) cover($(n), t.artBig || t.art); if (showTrack.k !== t.source + t.id) { showTrack.k = t.source + t.id; for (const n of ['npTitle', 'npArtist', 'bTitle', 'bArtist']) rise($(n), mixMs ? 16 : 10, mixMs ? 1600 : 340); } $('bTitle').textContent = t.title; $('bSrc').replaceChildren(badge(t.source)); $('npSrc').replaceChildren(badge(t.source)); $('npTitle').textContent = $('npTitle').title = t.title; $('npArtist').textContent = t.artist.name; $('bArtist').textContent = t.artist.name;
   $('artist').hidden = false; $('artistName').textContent = t.artist.name; pic($('artistPic'), t.artist.avatar, 'user'); $('artist').title = `Открыть: ${t.artist.name}`;
   $('srcLink').hidden = !t.link; $('srcLink').textContent = `Открыть в ${SRC[t.source]}`; paintLike($('like'), t);
   for (const b of ['like', 'play', 'prev', 'seek', 'download']) $(b).disabled = false; $('next').disabled = qi >= queue.length - 1;
   $('download').classList.toggle('off', !t.canDownload); $('download').title = t.canDownload ? 'Скачать песню' : noDown(t);
-  document.querySelectorAll('.tr[data-key]').forEach(r => r.classList.toggle('on', r.dataset.key === t.source + t.id)); document.title = `${t.title} · ${t.artist.name}`; showLyrics(); syncPlay();
+  document.querySelectorAll('.tr[data-key]').forEach(r => r.classList.toggle('on', r.dataset.key === t.source + t.id)); document.title = `${t.title} · ${t.artist.name}`; showLyrics(); syncPlay(); mixMs = 0;
   navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist.name, artwork: t.artBig ? [{ src: t.artBig }] : [] });
 }
 let switching = false;
