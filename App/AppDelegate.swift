@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 import WebKit
 
@@ -14,6 +15,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         window.rootViewController = WebScreen()
         window.makeKeyAndVisible()
         self.window = window
+        #if targetEnvironment(simulator)
+        SelfCheck.start(window)
+        #endif
         return true
     }
 
@@ -27,3 +31,30 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         Player.shared.onScreen = false
     }
 }
+
+#if targetEnvironment(simulator)
+/// Проверка при сборке на GitHub. В программу для телефона этот код не попадает.
+enum SelfCheck {
+    @MainActor static func start(_ window: UIWindow) {
+        guard let mode = ProcessInfo.processInfo.environment["FAZ_CHECK"], let screen = window.rootViewController as? WebScreen else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 14) { screen.run("document.querySelector('.tr[data-key]')?.click()") }
+        if mode == "lyrics" { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { screen.run("document.getElementById('lyBtn').click()") } }
+        if mode == "widget" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 26) {
+                let entry = Entry(date: Date(), snapshot: Store.loadSnapshot())
+                let medium = FazView(entry: entry, forced: .systemMedium), small = FazView(entry: entry, forced: .systemSmall)
+                window.rootViewController = UIHostingController(rootView: VStack(spacing: 24) {
+                    medium.frame(width: 364, height: 170).background(medium.tint).clipShape(RoundedRectangle(cornerRadius: 24))
+                    small.frame(width: 170, height: 170).background(small.tint).clipShape(RoundedRectangle(cornerRadius: 24))
+                }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray))
+            }
+        }
+        for t in stride(from: 5.0, through: 35.0, by: 5.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                let p = Player.shared
+                NSLog("FAZCHECK t=%.0f song=%@ pos=%.1f dur=%.1f beats=%d group=%@", t, p.song?.title ?? "-", p.position, p.duration, p.beats, Store.folder == nil ? "no" : "yes")
+            }
+        }
+    }
+}
+#endif

@@ -202,7 +202,8 @@ final class Player: NSObject {
 
     // MARK: Что показываем
 
-    private func beat() { if onScreen { emit?(["ev": "beat"]) } }
+    private(set) var beats = 0
+    private func beat() { beats += 1; if onScreen { emit?(["ev": "beat"]) } }
 
     func tell() {
         guard onScreen, let song else { return }
