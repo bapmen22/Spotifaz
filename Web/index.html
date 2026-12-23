@@ -466,7 +466,7 @@ function jamendo(fetch, secrets) {
 
 function archive(fetch) {
   const one = v => Array.isArray(v) ? v[0] : v;
-  const find = async (q, rows = 8) => { const r = await req(fetch, `${IA}/advancedsearch.php?${qs({ q: `${q} AND mediatype:(audio) AND NOT access-restricted-item:(true)`, rows, output: 'json', 'sort[]': 'downloads desc' })}&fl[]=identifier&fl[]=title&fl[]=creator`); return { tracks: [], playlists: (r?.response?.docs || []).map(d => ({ source: 'archive', id: d.identifier, title: one(d.title) || d.identifier, owner: one(d.creator) || '', album: true, art: `${IA}/services/img/${encodeURIComponent(d.identifier)}`, count: null, description: '' })) }; };
+  const find = async (q, rows = 8) => { const r = await req(fetch, `${IA}/advancedsearch.php?${qs({ q: `${q} AND mediatype:(audio) AND NOT access-restricted-item:(true)`, rows, output: 'json', 'sort[]': 'downloads desc' })}&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator`); return { tracks: [], playlists: (r?.response?.docs || []).map(d => ({ source: 'archive', id: d.identifier, title: one(d.title) || d.identifier, owner: one(d.creator) || '', album: true, art: `${IA}/services/img/${encodeURIComponent(d.identifier)}`, count: null, description: '' })) }; };
   const secs = l => !l ? 0 : /:/.test(l) ? String(l).split(':').reduce((a, x) => a * 60 + +x, 0) : +l || 0;
   const words = q => (q.match(/[\p{L}\p{N}]+/gu) || []).join(' '), safe = q => `title:(${words(q)}) OR creator:(${words(q)})`;
   return {

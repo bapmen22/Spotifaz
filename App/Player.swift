@@ -45,6 +45,12 @@ final class Player: NSObject {
     }()
 
     var song: Song? { queue.indices.contains(index) ? queue[index] : nil }
+    /// Четыре обложки виджета: последние песни, а пока их мало, следующие из очереди.
+    private var tiles: [Song] {
+        var used: Set<String> = [song?.key ?? ""], list: [Song] = []
+        for s in recents + queue.dropFirst(index + 1) + queue where s.url != nil && list.count < 4 && used.insert(s.key).inserted { list.append(s) }
+        return list
+    }
     var position: Double { let t = player.currentTime().seconds; return loaded != nil && t.isFinite ? max(0, t) : 0 }
     var duration: Double {
         if let t = player.currentItem?.duration.seconds, t.isFinite, t > 0 { return t }
@@ -101,7 +107,7 @@ final class Player: NSObject {
         recents = Array(recents.prefix(9))
         persist()
         loadArt(song)
-        for old in recents.dropFirst().prefix(4) where Store.artURL(old.key).map({ !FileManager.default.fileExists(atPath: $0.path) }) == true { loadArt(old) }
+        for old in tiles where Store.artURL(old.key).map({ !FileManager.default.fileExists(atPath: $0.path) }) == true { loadArt(old) }
         changed()
     }
 
@@ -136,8 +142,11 @@ final class Player: NSObject {
     }
 
     func playRecent(_ key: String) {
-        guard let i = recents.firstIndex(where: { $0.key == key }) else { return }
         if key == song?.key, loaded == key { resume(); return }
+        guard let i = recents.firstIndex(where: { $0.key == key }) else {
+            if let i = queue.firstIndex(where: { $0.key == key }) { play(at: i) }
+            return
+        }
         queue = recents
         emit?(["ev": "queue", "queue": queue.map(\.raw), "index": i])
         play(at: i)
@@ -229,7 +238,7 @@ final class Player: NSObject {
         s.song = Snapshot.Song(key: song.key, title: song.title, artist: song.artist)
         s.playing = wantsPlay; s.position = position; s.duration = duration; s.at = Date()
         if let c = tint[song.key] { s.red = c[0]; s.green = c[1]; s.blue = c[2] }
-        s.recents = recents.filter { $0.key != song.key }.prefix(4).map { Snapshot.Song(key: $0.key, title: $0.title, artist: $0.artist) }
+        s.recents = tiles.map { Snapshot.Song(key: $0.key, title: $0.title, artist: $0.artist) }
         Store.save(s)
         // Просим iOS перерисовать виджет, только когда на нём правда что-то поменялось.
         let start = s.playing ? Int((s.at.timeIntervalSince1970 - s.position) / 3) : Int(s.position)
@@ -287,7 +296,7 @@ final class Player: NSObject {
 
     private func clean() {
         guard let folder = Store.folder, let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
-        let keep = Set((recents + [song].compactMap { $0 }).compactMap { Store.artURL($0.key)?.lastPathComponent })
+        let keep = Set((recents + tiles + [song].compactMap { $0 }).compactMap { Store.artURL($0.key)?.lastPathComponent })
         for f in files where f.lastPathComponent.hasPrefix("art-") && !keep.contains(f.lastPathComponent) { try? FileManager.default.removeItem(at: f) }
     }
 

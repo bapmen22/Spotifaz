@@ -37,7 +37,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 enum SelfCheck {
     @MainActor static func start(_ window: UIWindow) {
         guard let mode = ProcessInfo.processInfo.environment["FAZ_CHECK"], let screen = window.rootViewController as? WebScreen else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 14) { screen.run("document.querySelector('.tr[data-key]')?.click()") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 14) { screen.run(mode == "lyrics" ? "document.getElementById('search').value='radiohead creep';document.getElementById('searchForm').requestSubmit();setTimeout(()=>document.querySelector('.tr[data-key]')?.click(),4500)" : "document.querySelector('.tr[data-key]')?.click()") }
         if mode == "lyrics" { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { screen.run("document.getElementById('lyBtn').click()") } }
         if mode == "widget" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 26) {
