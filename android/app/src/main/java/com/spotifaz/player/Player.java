@@ -158,7 +158,10 @@ final class Player implements Deck.Owner {
     void playRecent(String key) {
         if (song() != null && song().key.equals(key) && deck != null) { resume(); return; }
         for (int i = 0; i < recents.size(); i++) if (recents.get(i).key.equals(key)) {
-            queue = new ArrayList<>(recents);
+            // Сначала недавние, за ними прежняя очередь, чтобы музыка не кончилась.
+            List<Song> list = new ArrayList<>(recents); Set<String> have = new HashSet<>(); for (Song s : list) have.add(s.key);
+            for (Song s : queue) if (have.add(s.key)) list.add(s);
+            queue = list;
             JSONArray raw = new JSONArray(); for (Song s : queue) raw.put(s.raw);
             try { if (page != null) page.emit(new JSONObject().put("ev", "queue").put("queue", raw).put("index", i)); } catch (JSONException e) { /* не бывает */ }
             playAt(i); return;
