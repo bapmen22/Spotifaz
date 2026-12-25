@@ -1,6 +1,7 @@
 name: Собрать IPA
 on:
   push:
+    paths-ignore: ['desktop/**', '.gitignore', '.github/check-exe.js', '.github/workflows/exe.yml', '.github/workflows/ipa.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>spotiFAZ</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; media-src https: http: blob:; connect-src https: http:; worker-src blob:; frame-src http://127.0.0.1:*">
+<link rel="stylesheet" href="style.css?v=160"></head>
+<body>
+<header id="titlebar">
+  <button id="back" class="icon" title="Назад" aria-label="Назад" disabled></button><img class="logo" src="icon.png?v=160" alt=""><span class="app">spotiFAZ</span>
+  <form id="searchForm" role="search"><span id="sIcon"></span><input id="search" type="search" placeholder="Найти песню, исполнителя, альбом" aria-label="Поиск" autocomplete="off" spellcheck="false"></form>
+  <button id="artist" hidden><span><small>Исполнитель</small><b id="artistName"></b></span><span id="artistPic" class="pic round"></span></button>
+</header>
+<div id="shell">
+  <nav id="nav" aria-label="Навигация">
+    <button id="account" title="Настройки"><span id="accPic" class="pic round"></span><span><b id="accName"></b><small id="accMail"></small></span></button>
+    <div id="navMain"></div>
+    <div class="navHead"><span>Недавно играло</span><button id="allHist" class="link">Все</button></div>
+    <div id="navHist"></div>
+    <div class="navHead"><span>Плейлисты</span><button id="newPl" class="icon" title="Создать плейлист" aria-label="Создать плейлист"></button></div>
+    <div id="navPl"></div>
+  </nav>
+  <main id="main"><div id="view" tabindex="-1"></div></main>
+  <aside id="lyrics" aria-label="Сейчас играет" hidden>
+    <div class="lyHead"><h2 id="lyTitle">Сейчас играет</h2><button id="kara" aria-pressed="false" hidden></button><button id="lyClose" class="icon" title="Скрыть панель" aria-label="Скрыть панель"></button></div>
+    <div id="video" hidden></div>
+    <div id="cover"><div id="cvBack"></div><div id="cvPic" class="pic"></div></div>
+    <div id="np"><div><span id="npSrc"></span><b id="npTitle"></b></div><button id="npArtist"></button></div>
+    <div id="lyTools" class="shift" hidden></div>
+    <div id="lyBody"></div>
+  </aside>
+</div>
+<footer id="player">
+  <div id="pLeft"><button id="srcLink" class="link" hidden></button></div>
+  <div id="pMid">
+    <div id="banner"><span id="bPic" class="pic"></span><span class="bText"><b class="named"><span id="bSrc"></span><span id="bTitle">Ничего не играет</span></b><span id="bArtist">Выберите песню из списка</span></span></div>
+    <div id="buttons">
+      <button id="like" class="icon" aria-label="Добавить в любимые"></button>
+      <button id="repeat" class="icon" title="Повторять песню" aria-label="Повторять песню" aria-pressed="false"></button>
+      <button id="prev" class="icon" title="Предыдущая" aria-label="Предыдущая песня"></button>
+      <button id="play" title="Играть" aria-label="Играть"></button>
+      <button id="next" class="icon" title="Следующая" aria-label="Следующая песня"></button>
+      <button id="download" class="icon" title="Скачать песню" aria-label="Скачать песню"></button>
+      <button id="lyBtn" class="icon" title="Текст песни" aria-label="Текст песни"></button>
+    </div>
+    <div id="seekRow"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция в песне" disabled><span id="dur">0:00</span></div>
+  </div>
+  <div id="pRight"><button id="mute" class="icon" title="Выключить звук" aria-label="Выключить звук"></button><input id="vol" type="range" min="0" max="100" aria-label="Громкость"></div>
+</footer>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><p id="dlgP"></p><input id="dlgI" type="text" maxlength="80"><div class="row"><button id="dlgOk" value="ok" class="primary"></button><button value="no" type="button" id="dlgNo">Отмена</button></div></form></dialog>
+<audio id="audio" preload="auto"></audio>
+<script src="hls.js"></script><script src="app.js?v=160"></script>
+</body></html>

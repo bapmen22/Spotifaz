@@ -1,0 +1,41 @@
+name: Windows EXE
+on:
+  push:
+    paths: ['desktop/**', '.github/workflows/exe.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: desktop, shell: pwsh } }
+    env: { GH_TOKEN: "${{ github.token }}", CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --win portable --x64 --publish never
+      - name: Self-check of the finished file
+        run: |
+          $exe = (Get-ChildItem dist/spotiFAZ-*.exe | Select-Object -First 1).FullName
+          New-Item -ItemType Directory check | Out-Null
+          Copy-Item $exe "$env:RUNNER_TEMP/one.exe"
+          cd $env:RUNNER_TEMP
+          Start-Process ./one.exe -ArgumentList '--remote-debugging-port=9333'
+          $env:OUT = "$env:GITHUB_WORKSPACE/desktop/check"
+          npm install --no-audit --no-fund playwright-core@1.56.1 | Out-Null
+          Copy-Item "$env:GITHUB_WORKSPACE/.github/check-exe.js" check-exe.js
+          node check-exe.js
+          if ($LASTEXITCODE) { exit 1 }
+          cd "$env:GITHUB_WORKSPACE/desktop"
+          (Get-Item $exe).VersionInfo | Format-List ProductName, FileDescription, ProductVersion | Out-File check/version.txt -Encoding utf8
+          Add-Type -AssemblyName System.Drawing
+          [System.Drawing.Icon]::ExtractAssociatedIcon($exe).ToBitmap().Save("$pwd/check/icon.png")
+      - name: Release
+        if: always()
+        run: |
+          Compress-Archive check/* check-exe.zip -Force
+          $f = @(Get-ChildItem dist/spotiFAZ-*.exe -ErrorAction SilentlyContinue | ForEach-Object FullName)
+          gh release create "win-1.6.0-${{ github.run_number }}" @f check-exe.zip --title "spotiFAZ 1.6.0 для Windows (${{ github.run_number }})" --notes "Один файл, установка не нужна"
