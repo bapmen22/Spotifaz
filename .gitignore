@@ -5,3 +5,5 @@ build.log
 .DS_Store
 desktop/node_modules
 desktop/dist
+android/.gradle
+android/**/build

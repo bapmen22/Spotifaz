@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.spotifaz.player'
+    compileSdk 35
+    defaultConfig { applicationId 'com.spotifaz.player'; minSdk 29; targetSdk 34; versionCode 3; versionName '1.2'; resourceConfigurations += ['ru', 'uk', 'en'] }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
+    lint { checkReleaseBuilds false }
+}
+dependencies { implementation 'androidx.media3:media3-exoplayer:1.6.1' }

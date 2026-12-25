@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>YouTube</title><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden;border:0}</style><div id="p"></div><script>
+let p, id = null, ok = false, want = null, vol = 80;
+const tell = m => parent.postMessage({ ...m, id }, 'https://ui.com.spotifaz.player');
+function onYouTubeIframeAPIReady() { p = new YT.Player('p', { width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, fs: 0, origin: location.origin }, events: {
+  onReady() { ok = true; p.setVolume(vol); if (want) go(want); }, onStateChange(e) { if (e.data === 0) tell({ ev: 'end' }); else beat(); }, onError(e) { tell({ ev: 'error', code: e.data }); } } }); }
+function go(v) { want = null; id = v; p.loadVideoById(v); }
+function beat() { if (ok && id) { const s = p.getPlayerState(); if (s !== 0) tell({ ev: 'time', t: p.getCurrentTime() || 0, d: p.getDuration() || 0, s }); } }
+setInterval(beat, 250);
+addEventListener('message', e => { if (e.source !== parent || e.origin !== 'https://ui.com.spotifaz.player') return; const m = e.data;
+  if (m.cmd === 'load') { id = m.id; ok ? go(m.id) : want = m.id; } if (m.cmd === 'vol') { vol = m.v; if (ok) p.setVolume(vol); } if (!ok) { if (m.cmd === 'stop') { want = null; id = null; } return; }
+  if (m.cmd === 'play') p.playVideo(); if (m.cmd === 'pause') p.pauseVideo(); if (m.cmd === 'seek') p.seekTo(m.v, true); if (m.cmd === 'stop') { id = null; p.stopVideo(); } });
+</script><script src="https://www.youtube.com/iframe_api" onerror="tell({ev:'error',code:'net'})"></script></html>

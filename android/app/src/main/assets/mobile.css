@@ -1,0 +1,30 @@
+.mobile{--bar:52px}.mobile body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mobile #titlebar{height:var(--bar);padding:0 12px 0 6px;gap:6px}.mobile #back,.mobile #titlebar>.logo,.mobile .app,.mobile #artist,.mobile #account,.mobile #pLeft,.mobile #pRight{display:none!important}
+#menuBtn{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;flex:none;padding:0}#menuBtn .ci{width:28px;height:28px}#menuBtn:active{background:var(--sel)}
+.mobile #titlebar #searchForm{max-width:none;flex:1}.mobile #searchForm input{height:40px;border-radius:20px;font-size:16px}.mobile #sIcon{top:11px}
+#navTop{display:flex;align-items:center;gap:12px;padding:10px 12px 14px;font:600 20px/28px system-ui,sans-serif}#navTop img{width:36px;height:36px}
+.mobile #nav{position:fixed;inset:0 auto 0 0;z-index:7;width:min(300px,82vw);background:var(--pop);padding:8px;transform:translateX(-102%);transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility .34s;visibility:hidden}.mobile .drawer #nav{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.4)}
+#scrim{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.45)}.mobile .nav{height:46px;font-size:16px}.mobile .nav.two{height:54px}.mobile .nav.on::before{top:15px}
+.mobile #shell{flex-direction:column}.mobile #view{padding:4px 12px 16px;overscroll-behavior:contain}.mobile h1{font-size:24px;line-height:30px;margin:4px 0 12px}
+.mobile .tr{grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;height:62px;padding:0 0 0 4px}.mobile .th,.mobile .tr .num,.mobile .tr .tg,.mobile .tr .td,.mobile .tr [data-like]{display:none}.mobile .tr .pic{width:48px;height:48px}.mobile .tr .icon{visibility:visible;width:44px;height:44px;color:var(--text2)}.mobile .tr:hover{background:none}.mobile .tr:active,.mobile .tr.on{background:var(--sel)}.mobile .ta{pointer-events:none}.mobile .tt{font-size:15px}
+.mobile .cards{display:flex;overflow-x:auto;gap:8px;margin:0 -12px;padding:0 12px 6px}.mobile .card{flex:0 0 136px;width:136px}.mobile .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px}.mobile .chip{flex:none;height:36px}.mobile ::-webkit-scrollbar{display:none}
+.mobile .hero{margin:0 -12px;padding:12px;gap:14px;align-items:center;border-radius:0}.mobile .hero .pic{width:104px;height:104px}.mobile .hero h1{font-size:22px;line-height:27px;margin:2px 0 4px}.mobile .hero p{font-size:12px;line-height:16px;-webkit-line-clamp:1}.mobile .acts{margin:0 -12px;padding:10px 12px}
+.mobile .gens{grid-template-columns:1fr 1fr}.mobile .gen{height:58px;padding:0 10px;gap:10px}.mobile .gen>svg{display:none}.mobile .gen b{font-size:14px;line-height:17px}
+.mobile .set{padding:12px;flex-wrap:wrap}.mobile .set>div:first-child{min-width:180px}.mobile .set input:not(.sw){width:100%;height:42px;font-size:16px}.mobile .set form.fields .btn{width:100%;height:42px}.mobile .btn{height:38px}
+.mobile #player{display:block;padding:8px 12px 10px}.mobile #banner{background:none;padding:0;gap:10px}.mobile #bPic{width:44px;height:44px}.mobile #buttons{justify-content:space-between;gap:0;margin:4px 0 0;max-width:460px;margin-inline:auto}.mobile #buttons .icon{width:44px;height:44px}.mobile #buttons .icon:hover:not(:active){background:none}.mobile #play{width:50px;height:50px}.mobile #play svg{width:22px;height:22px}.mobile #buttons svg{width:21px;height:21px}
+.mobile body:not(.full) #video{margin:0;border-radius:8px;overflow:hidden}
+.mobile #video{height:clamp(200px,56vw,300px)}.mobile #cover{height:clamp(120px,25vh,230px)}.mobile .kar .ln{font-size:25px;line-height:33px}.mobile #lyClose,.mobile #kara{height:40px}.mobile #lyClose{width:44px}.mobile #lyrics input,.mobile textarea{font-size:16px}
+.mobile #toast{left:12px;right:12px;bottom:150px;max-width:none;text-align:center}.mobile dialog{width:calc(100vw - 32px)}.mobile dialog input{height:44px;font-size:16px}.mobile .row button{height:42px}.mobile #menu{min-width:240px}.mobile #menu button{height:46px;font-size:15px}
+@media(orientation:landscape) and (max-height:480px){.mobile #cover{display:none}.mobile #banner{display:none!important}}
+.mobile #main{min-height:0}.mobile #player{position:relative;z-index:4;background:linear-gradient(var(--card),var(--card)),var(--bg)}.mobile #toast{bottom:auto;top:calc(var(--bar) + 6px)}
+.mobile #play{flex:none}@media(max-width:350px){.mobile #buttons .icon{width:38px}}
+
+/* Панель с текстом выезжает снизу поверх списка, из-под плеера. */
+#scrim{transition:opacity .3s,display .3s allow-discrete}#scrim[hidden]{opacity:0;pointer-events:none}
+.mobile #lyrics{position:absolute;inset:calc(-1*var(--bar)) 0 0;z-index:3;width:auto;margin:0;border:0;border-radius:0;background:var(--bg);opacity:1;transition:transform .4s cubic-bezier(.2,.8,.2,1),display .4s allow-discrete}.mobile #lyrics[hidden]{margin:0;opacity:1;transform:translateY(102%)}
+.mobile #shell{overflow:visible}.mobile body{overflow:clip}
+.mobile body:not(.full) #lyrics:not([hidden]){position:static;flex:none;margin:0 8px 8px;background:none;transition:none}.mobile body:not(.full) #lyrics:not([hidden]) :is(.lyHead,#np){display:none}.mobile body:not(.full) #lyrics:not([hidden]) #lyTools{display:none!important}
+.mobile #main,.mobile #titlebar{transition:visibility .4s}.mobile .full :is(#main,#titlebar){visibility:hidden}
+.mobile #toast[hidden]{transform:translateY(-16px)}
+@starting-style{#scrim{opacity:0}.mobile #lyrics{margin:0;opacity:1;transform:translateY(102%)}.mobile #toast{transform:translateY(-16px)}}
+@media(prefers-reduced-motion:reduce){.mobile #lyrics,.mobile #nav,#scrim{transition:none!important}}
