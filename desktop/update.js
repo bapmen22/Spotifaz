@@ -7,18 +7,24 @@ const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').m
 
 module.exports = send => {
   const target = process.env.PORTABLE_EXECUTABLE_FILE; // есть только у готового exe
-  let have = app.getVersion(), busy = null, state = { version: app.getVersion(), status: target ? 'idle' : 'off' };
+  let have = app.getVersion(), busy = null, pending = false, state = { version: app.getVersion(), status: target ? 'idle' : 'off' };
   const set = (status, extra) => { state = { ...state, ...extra, status }; send(state); };
   const rest = () => have === app.getVersion() ? 'latest' : 'ready';
+
+  const fresh = `${target}.new`;
+  const drop = () => { try { fs.rmSync(fresh, { force: true }); } catch {} };
+  function matches(x) {
+    try { return fs.statSync(fresh).size === x.size && (!x.digest || x.digest === `sha256:${crypto.createHash('sha256').update(fs.readFileSync(fresh)).digest('hex')}`); } catch { return false; }
+  }
 
   async function latest() {
     const r = await net.fetch(FEED, { headers: { accept: 'application/vnd.github+json' }, cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw Error(`HTTP ${r.status}`);
     let best = null;
     for (const rel of await r.json()) {
-      const m = /^win-(\d+\.\d+\.\d+)-\d+$/.exec(rel.tag_name);
+      const m = /^win-(\d+\.\d+\.\d+)-(\d+)$/.exec(rel.tag_name);
       const a = m && !rel.draft && !rel.prerelease && rel.assets.find(a => a.name === 'spotiFAZ.exe' && a.state === 'uploaded');
-      if (a && (!best || newer(m[1], best.version))) best = { version: m[1], url: a.browser_download_url, size: a.size, digest: a.digest };
+      if (a && (!best || newer(m[1], best.version) || (m[1] === best.version && +m[2] > best.build))) best = { version: m[1], build: +m[2], url: a.browser_download_url, size: a.size, digest: a.digest };
     }
     return best;
   }
@@ -26,21 +32,18 @@ module.exports = send => {
   async function run() {
     set('checking');
     const x = await latest();
-    if (!x || !newer(x.version, have)) return set(rest());
-    set('downloading', { next: x.version });
-    const fresh = `${target}.new`;
-    try {
-      const r = await net.fetch(x.url, { signal: AbortSignal.timeout(30 * 60000) });
-      if (!r.ok) throw Error(`HTTP ${r.status}`);
-      const hash = crypto.createHash('sha256');
-      await pipeline(Readable.fromWeb(r.body), async function* (src) { for await (const c of src) { hash.update(c); yield c; } }, fs.createWriteStream(fresh));
-      if (fs.statSync(fresh).size !== x.size || (x.digest && x.digest !== `sha256:${hash.digest('hex')}`)) throw Error('файл скачался не полностью');
-      // Запущенный exe Windows не даёт перезаписать, но даёт переименовать.
-      const old = `${target}.old-${Date.now()}`;
-      fs.renameSync(target, old);
-      try { fs.renameSync(fresh, target); } catch (e) { fs.renameSync(old, target); throw e; }
-    } finally { try { fs.rmSync(fresh, { force: true }); } catch {} }
-    have = x.version; set('ready', { next: have });
+    if (!x || !newer(x.version, have)) { if (!pending) drop(); return set(rest()); }
+    // Уже скачано раньше, но заменить не успели.
+    if (!matches(x)) {
+      set('downloading', { next: x.version });
+      try {
+        const r = await net.fetch(x.url, { signal: AbortSignal.timeout(30 * 60000) });
+        if (!r.ok) throw Error(`HTTP ${r.status}`);
+        await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(fresh));
+        if (!matches(x)) throw Error('файл скачался не полностью');
+      } catch (e) { drop(); throw e; }
+    }
+    have = x.version; pending = true; set('ready', { next: have });
   }
 
   const check = () => {
@@ -49,25 +52,29 @@ module.exports = send => {
     return busy.then(() => state);
   };
 
-  function sweep() {
-    const dir = path.dirname(target), name = path.basename(target);
-    try { for (const f of fs.readdirSync(dir)) if (f === `${name}.new` || f.startsWith(`${name}.old-`)) try { fs.rmSync(path.join(dir, f)); } catch {} } catch {}
+  // Пока программа открыта, Windows держит её exe занятым. Заменяет его маленький помощник, когда программа уже закрылась.
+  function replace(again) {
+    if (!pending) return; pending = false;
+    const script = 'for ($i = 0; $i -lt 240; $i++) { try { Move-Item -LiteralPath $env:FAZ_NEW -Destination $env:FAZ_TARGET -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 500 } } ' +
+      'if ($env:FAZ_AGAIN) { if ($env:FAZ_ARGS) { Start-Process -FilePath $env:FAZ_TARGET -ArgumentList $env:FAZ_ARGS } else { Start-Process -FilePath $env:FAZ_TARGET } }';
+    spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', script], {
+      detached: true, stdio: 'ignore', windowsHide: true, cwd: path.dirname(target),
+      env: { ...process.env, FAZ_NEW: fresh, FAZ_TARGET: target, FAZ_AGAIN: again ? '1' : '', FAZ_ARGS: process.argv.slice(1).join(' ') }
+    }).unref();
   }
+  app.on('will-quit', () => replace(false));
 
   return {
     check, state: () => state,
     start() {
       if (!target) return;
-      sweep();
       // Нет интернета: пробуем снова через 10 минут, иначе раз в 3 часа.
       const tick = async () => { await check(); setTimeout(tick, state.status === 'error' ? 10 * 60000 : 3 * 3600000); };
       setTimeout(tick, 4000);
     },
     restart() {
-      if (have === app.getVersion()) return;
-      app.releaseSingleInstanceLock();
-      spawn(target, process.argv.slice(1), { detached: true, stdio: 'ignore', cwd: path.dirname(target) }).unref();
-      app.quit();
+      if (!pending) return;
+      replace(true); app.quit();
     }
   };
 };

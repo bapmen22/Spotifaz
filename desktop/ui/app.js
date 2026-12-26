@@ -514,12 +514,12 @@ api.on_playing(m => {
 api.on_find(q => go({ name: 'search', id: q }));
 /* автообновление (только в exe для Windows) */
 let upd = null, updShown = '';
-const updText = () => ({ checking: 'Проверяю, есть ли новая версия…', downloading: `Скачиваю версию ${upd.next}…`, ready: `Версия ${upd.next} уже на месте старой. Перезапустите, чтобы включить её.`, latest: 'У вас последняя версия. Новые ставятся сами.', error: 'Не получилось проверить обновления. Попробую позже.', idle: 'Новые версии ставятся сами.', off: 'Эта копия не обновляется сама.' })[upd.status];
+const updText = () => ({ checking: 'Проверяю, есть ли новая версия…', downloading: `Скачиваю версию ${upd.next}…`, ready: `Версия ${upd.next} скачана. Она встанет на место старой, когда вы закроете программу.`, latest: 'У вас последняя версия. Новые ставятся сами.', error: 'Не получилось проверить обновления. Попробую позже.', idle: 'Новые версии ставятся сами.', off: 'Эта копия не обновляется сама.' })[upd.status];
 function onUpdate(u) {
   upd = u; const small = $('updNote'); if (small) small.textContent = updText();
   const b = $('updGo'); if (b) b.textContent = u.status === 'ready' ? 'Перезапустить' : 'Проверить обновления';
   if (u.status !== 'ready' || updShown === u.next) return; updShown = u.next;
-  const bar = el('div'), t = el('span', '', `spotiFAZ обновился до ${u.next}`); bar.id = 'upd'; bar.setAttribute('role', 'status'); $('upd')?.remove();
+  const bar = el('div'), t = el('span', '', `Скачана новая версия ${u.next}`); bar.id = 'upd'; bar.setAttribute('role', 'status'); $('upd')?.remove();
   bar.append(t, el('button', 'btn primary', 'Перезапустить', () => api.restart()), el('button', 'btn', 'Позже', () => bar.remove())); document.body.append(bar);
 }
 function aboutRow() {

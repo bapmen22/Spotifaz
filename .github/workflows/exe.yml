@@ -51,12 +51,10 @@ jobs:
           $env:WANT = (Get-FileHash dist/spotiFAZ.exe).Hash
           $env:VERSION = (Get-Content package.json -Raw | ConvertFrom-Json).version
           npx electron-builder --win portable --x64 --publish never "-c.extraMetadata.version=1.0.0" "-c.directories.output=old"
-          New-Item -ItemType Directory "$env:RUNNER_TEMP/upd", updcheck | Out-Null
-          Copy-Item old/spotiFAZ.exe "$env:RUNNER_TEMP/upd/spotiFAZ.exe"
-          $env:EXE = "$env:RUNNER_TEMP\upd\spotiFAZ.exe"
+          New-Item -ItemType Directory updcheck | Out-Null
           $env:OUT = "$PWD/updcheck"
           Copy-Item "$env:GITHUB_WORKSPACE/.github/check-update.js" "$env:RUNNER_TEMP/check-update.js"
-          node "$env:RUNNER_TEMP/check-update.js"
+          $env:NODE_PATH = "$env:RUNNER_TEMP/node_modules"; node "$env:RUNNER_TEMP/check-update.js"
           if ($LASTEXITCODE) { exit 1 }
       - name: Withdraw the release if updating is broken
         if: failure() && steps.update.outcome == 'failure'
