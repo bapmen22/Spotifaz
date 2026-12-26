@@ -38,4 +38,4 @@ jobs:
         run: |
           Compress-Archive check/* check-exe.zip -Force
           $f = @(Get-ChildItem dist/spotiFAZ-*.exe -ErrorAction SilentlyContinue | ForEach-Object FullName)
-          gh release create "win-1.7.0-${{ github.run_number }}" @f check-exe.zip --title "spotiFAZ 1.7.0 для Windows (${{ github.run_number }})" --notes "Один файл, установка не нужна"
+          gh release create "win-1.8.0-${{ github.run_number }}" @f check-exe.zip --title "spotiFAZ 1.8.0 для Windows (${{ github.run_number }})" --notes "Один файл, установка не нужна"
