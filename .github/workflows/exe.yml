@@ -19,7 +19,7 @@ jobs:
       - run: npx electron-builder --win portable --x64 --publish never
       - name: Self-check of the finished file
         run: |
-          $exe = (Get-ChildItem dist/spotiFAZ-*.exe | Select-Object -First 1).FullName
+          $exe = (Resolve-Path dist/spotiFAZ.exe).Path
           New-Item -ItemType Directory check | Out-Null
           Copy-Item $exe "$env:RUNNER_TEMP/one.exe"
           cd $env:RUNNER_TEMP
