@@ -145,3 +145,18 @@ dialog::backdrop{opacity:0;transition:opacity .24s,overlay .24s allow-discrete,d
 #menu,#toast,dialog{background-image:linear-gradient(160deg,color-mix(in srgb,var(--accent) var(--g1),transparent),transparent 65%)}
 input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,color-mix(in srgb,var(--accent),#000 22%),var(--accent) var(--p),var(--rail) var(--p))}
 input[type=range]::-webkit-slider-thumb{background-image:var(--grad);background-origin:content-box}
+
+/* фото на фоне */
+#wall{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#wall>div{position:absolute;inset:calc(var(--blur) * -2);background:center/cover no-repeat;filter:blur(var(--blur))}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) var(--g1),transparent),transparent 55%),var(--scrim)}
+.wall-main,.wall-glass{--scrim:rgba(248,248,248,.56);--card:rgba(255,255,255,.66);--text2:#333;--glass:rgba(250,250,250,.56);--glassLine:rgba(255,255,255,.7)}
+.wall-main.dark,.wall-glass.dark{--scrim:rgba(14,14,14,.48);--card:rgba(30,30,30,.6);--text2:#e2e2e2;--glass:rgba(26,26,26,.5);--glassLine:rgba(255,255,255,.12)}
+.wall-main #main{position:relative;isolation:isolate;overflow:hidden;border-radius:8px;margin:4px 8px 8px 0}
+.wall-main #lyrics:not([hidden]),.wall-glass #lyrics:not([hidden]){margin-right:8px}
+.wall-glass{--scrim:rgba(248,248,248,.12)}.wall-glass.dark{--scrim:rgba(10,10,10,.18)}
+.wall-glass #titlebar,.wall-glass #nav,.wall-glass #main,.wall-glass #lyrics,.wall-glass #player{background-color:var(--glass);backdrop-filter:blur(18px) saturate(1.35)}
+.wall-glass #nav,.wall-glass #main,.wall-glass #lyrics,.wall-glass #player{border:1px solid var(--glassLine);border-radius:10px}
+.wall-glass #nav{margin:6px 8px 8px}.wall-glass #main{margin:6px 8px 8px 0;overflow:hidden}.wall-glass #lyrics{margin-top:6px}.wall-glass #player{margin:0 8px 8px}
+.blurBox{display:flex;align-items:center;gap:12px}.set .blurBox input{width:220px}.blurBox span{min-width:38px;text-align:right;color:var(--text2);font-variant-numeric:tabular-nums}
+.wall-main .ln,.wall-glass .ln{opacity:.72}.wall-main .ln.now,.wall-glass .ln.now{opacity:1}

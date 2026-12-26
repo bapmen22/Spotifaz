@@ -78,9 +78,10 @@ function colorIcon(n) {
 }
 const uniq = l => { const seen = new Set(); return l.filter(t => !seen.has(t.source + t.id) && seen.add(t.source + t.id)); };
 function drawNav() {
-  $('navMain').replaceChildren(...[['home', 'Главная', 'home'], ['heart', 'Любимые песни', 'liked'], ['clock', 'История', 'history'], ['disc', 'Стили музыки', 'genres'], ...(api.mobile ? [] : [['wave', 'Что играет', 'shazam']]), ['cog', 'Настройки', 'settings']].map(([i, l, n]) => { const b = navItem('note', l, { name: n }); b.firstChild.replaceWith(colorIcon(i)); if (n === 'genres' && route.name === 'genre') b.classList.add('on'); return b; }));
+  $('navMain').replaceChildren(...[['home', 'Главная', 'home'], ['clock', 'История', 'history'], ['disc', 'Стили музыки', 'genres'], ...(api.mobile ? [] : [['wave', 'Что играет', 'shazam']]), ['cog', 'Настройки', 'settings']].map(([i, l, n]) => { const b = navItem('note', l, { name: n }); b.firstChild.replaceWith(colorIcon(i)); if (n === 'genres' && route.name === 'genre') b.classList.add('on'); return b; }));
   drawRecent();
-  $('navPl').replaceChildren(...(S.playlists.length ? S.playlists.map(p => { const b = navItem('', p.name, { name: 'mine', id: p.id }, p.tracks[0]?.art || null); b.oncontextmenu = e => { e.preventDefault(); plMenu(p, e.clientX, e.clientY); }; return b; }) : [el('div', 'empty', 'Нажмите +, чтобы создать первый плейлист')]));
+  const liked = navItem('note', 'Любимые песни', { name: 'liked' }); liked.firstChild.replaceWith(colorIcon('heart'));
+  $('navPl').replaceChildren(liked, ...S.playlists.map(p => { const b = navItem('', p.name, { name: 'mine', id: p.id }, p.tracks[0]?.art || null); b.oncontextmenu = e => { e.preventDefault(); plMenu(p, e.clientX, e.clientY); }; return b; }), ...(S.playlists.length ? [] : [el('div', 'empty', 'Нажмите +, чтобы создать свой плейлист')]));
 }
 function drawRecent() {
   const l = uniq(S.history).slice(0, 5); $('allHist').hidden = !l.length;
@@ -436,8 +437,44 @@ function fadeRow() {
   for (const v of [0, 5, 10, 15]) { const on = fadeLen() === v, b = el('button', 'chip' + (on ? ' on' : ''), v ? `${v} с` : 'Выкл', () => { S.settings.fade = v; save(); if (!v) cutMix(); api.fade?.(v); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); }
   s.append(l, c); return s;
 }
+/* фото на фоне: сам снимок лежит в IndexedDB, в настройках только режим и размытие */
+let wallUrl = '';
+async function wallIO(mode, fn) {
+  const db = await new Promise((ok, no) => { const r = indexedDB.open('faz', 1); r.onupgradeneeded = () => r.result.createObjectStore('wall'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  try { return await new Promise((ok, no) => { const t = db.transaction('wall', mode), q = fn(t.objectStore('wall')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); }
+}
+async function shrink(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 2560 / Math.max(img.width, img.height));
+  const c = new OffscreenCanvas(Math.round(img.width * k), Math.round(img.height * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); img.close();
+  return c.convertToBlob({ type: 'image/jpeg', quality: .9 });
+}
+function setWall(blob) { if (wallUrl) URL.revokeObjectURL(wallUrl); wallUrl = blob ? URL.createObjectURL(blob) : ''; paintWall(); }
+function paintWall() {
+  const mode = wallUrl ? S.settings.wallMode || 'main' : '', r = document.documentElement.classList; let w = $('wall');
+  r.toggle('wall-main', mode === 'main'); r.toggle('wall-glass', mode === 'glass');
+  if (!mode) return w?.remove();
+  if (!w) { w = el('div'); w.id = 'wall'; w.setAttribute('aria-hidden', 'true'); w.append(el('div')); }
+  const host = mode === 'main' ? $('main') : document.body; if (w.parentNode !== host) host.prepend(w);
+  w.style.setProperty('--blur', (S.settings.wallBlur || 0) + 'px'); w.firstChild.style.backgroundImage = `url("${wallUrl}")`;
+}
+function wallRows() {
+  const row = (title, note, ctl) => { const s = el('div', 'set'), l = el('div'); l.append(title, el('small', '', note)); s.append(l, ctl); return s; };
+  const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; file.id = 'wallFile';
+  file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const b = await shrink(f); await wallIO('readwrite', s => s.put(b, 'photo')); setWall(b); settings(); } catch { toast('Не получилось открыть эту картинку'); } };
+  const acts = el('div', 'fields'); acts.append(file, el('button', 'btn primary', wallUrl ? 'Другое фото' : 'Выбрать фото', () => file.click()));
+  if (wallUrl) acts.append(el('button', 'btn', 'Убрать', async () => { await wallIO('readwrite', s => s.delete('photo')); setWall(null); settings(); }));
+  const rows = [row('Фото на фоне', 'Любая картинка с этого компьютера.', acts)];
+  if (!wallUrl) return rows;
+  const modes = el('div', 'chips sizes');
+  for (const [v, l] of [['main', 'Только главная панель'], ['glass', 'Стеклянные панели']]) { const on = (S.settings.wallMode || 'main') === v, b = el('button', 'chip' + (on ? ' on' : ''), l, () => { S.settings.wallMode = v; save(); paintWall(); settings(); }); b.setAttribute('aria-pressed', on); modes.append(b); }
+  const box = el('div', 'blurBox'), i = el('input'), n = el('span'); i.type = 'range'; i.min = 0; i.max = 40; i.value = S.settings.wallBlur || 0; i.setAttribute('aria-label', 'Размытие фото');
+  const show = () => { i.style.setProperty('--p', i.value / 40 * 100 + '%'); n.textContent = +i.value ? Math.round(i.value / 40 * 100) + '%' : 'Нет'; };
+  i.oninput = () => { S.settings.wallBlur = +i.value; save(); show(); paintWall(); }; show(); box.append(i, n);
+  rows.push(row('Где видно фото', 'Только за списком музыки или за всеми панелями, как за стеклом.', modes), row('Размытие', 'Насколько сильно размыть фото.', box));
+  return rows;
+}
 function settings() {
-  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), el('h3', '', 'Звук'), fadeRow(), ...(api.pin ? [el('h3', '', 'Виджет'), pinRow()] : []), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), sizeRow()]), el('h3', '', 'Источники музыки')];
+  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), el('h3', '', 'Звук'), fadeRow(), ...(api.pin ? [el('h3', '', 'Виджет'), pinRow()] : []), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), ...wallRows(), sizeRow()]), el('h3', '', 'Источники музыки')];
   for (const [s, c] of Object.entries(CONNECT)) {
     if (!(s in keys)) continue;
     const box = el('div', 'set'), info = el('div'), on = keys[s]; info.append(named('srcName', s, SRC[s]), el('small', '', c.about)); box.append(info);
@@ -532,4 +569,4 @@ document.addEventListener('keydown', e => {
 for (const [a, f] of Object.entries({ play: toggle, pause: toggle, previoustrack: prev, nexttrack: next })) navigator.mediaSession.setActionHandler(a, f);
 function showAccount(a) { $('accName').textContent = a?.name || ''; $('accMail').textContent = a?.mail || 'Настройки'; pic($('accPic'), a?.avatar, 'user'); }
 api.onLook(applyLook);
-api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
+api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
