@@ -12,6 +12,7 @@ jobs:
         run: |
           cd $env:RUNNER_TEMP
           npm install --no-audit --no-fund electron@45.8.2 | Out-Null
+          node node_modules/electron/install.js
           $env:PROBE = "$env:RUNNER_TEMP/Опыт тут"
           New-Item -ItemType Directory $env:PROBE | Out-Null
           $e = (Resolve-Path node_modules/electron/dist/electron.exe).Path
