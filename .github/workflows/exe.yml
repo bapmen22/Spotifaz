@@ -34,8 +34,30 @@ jobs:
           Add-Type -AssemblyName System.Drawing
           [System.Drawing.Icon]::ExtractAssociatedIcon($exe).ToBitmap().Save("$pwd/check/icon.png")
       - name: Release
+        id: release
         if: always()
         run: |
           Compress-Archive check/* check-exe.zip -Force
-          $f = @(Get-ChildItem dist/spotiFAZ-*.exe -ErrorAction SilentlyContinue | ForEach-Object FullName)
-          gh release create "win-1.8.0-${{ github.run_number }}" @f check-exe.zip --title "spotiFAZ 1.8.0 для Windows (${{ github.run_number }})" --notes "Один файл, установка не нужна"
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $f = @(Get-ChildItem dist/spotiFAZ.exe -ErrorAction SilentlyContinue | ForEach-Object FullName)
+          # Неудачная сборка выкладывается как черновая: программа на ПК такие не берёт.
+          $pre = @(); if ('${{ job.status }}' -ne 'success') { $pre = @('--prerelease') }
+          gh release create "win-$v-${{ github.run_number }}" @f check-exe.zip --title "spotiFAZ $v для Windows (${{ github.run_number }})" --notes "Один файл, установка не нужна. Обновляется сам." @pre
+          "tag=win-$v-${{ github.run_number }}" >> $env:GITHUB_OUTPUT
+      - name: An older copy updates itself to this release
+        id: update
+        run: |
+          Get-Process spotiFAZ* -ErrorAction SilentlyContinue | Stop-Process -Force
+          $env:WANT = (Get-FileHash dist/spotiFAZ.exe).Hash
+          $env:VERSION = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          npx electron-builder --win portable --x64 --publish never "-c.extraMetadata.version=1.0.0" "-c.directories.output=old"
+          New-Item -ItemType Directory "$env:RUNNER_TEMP/upd", updcheck | Out-Null
+          Copy-Item old/spotiFAZ.exe "$env:RUNNER_TEMP/upd/spotiFAZ.exe"
+          $env:EXE = "$env:RUNNER_TEMP\upd\spotiFAZ.exe"
+          $env:OUT = "$PWD/updcheck"
+          Copy-Item "$env:GITHUB_WORKSPACE/.github/check-update.js" "$env:RUNNER_TEMP/check-update.js"
+          node "$env:RUNNER_TEMP/check-update.js"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Withdraw the release if updating is broken
+        if: failure() && steps.update.outcome == 'failure'
+        run: gh release edit "${{ steps.release.outputs.tag }}" --prerelease

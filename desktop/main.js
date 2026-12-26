@@ -59,7 +59,10 @@ function handle(name, fn) {
   });
 }
 const pick = s => { if (!Object.hasOwn(prov, s)) throw new Error('Неизвестный источник'); return prov[s]; };
-handle('init', () => ({ state, look: look(), keys: ready(), port: L.port() }));
+const U = require('./update')(s => { if (win && !win.isDestroyed()) win.webContents.send('update', s); });
+handle('init', () => ({ state, look: look(), keys: ready(), port: L.port(), update: U.state() }));
+handle('checkUpdate', () => U.check());
+handle('restart', () => U.restart());
 handle('save', s => { state = s; write('library.json', JSON.stringify(s)); });
 for (const m of ['home', 'genre', 'search']) handle(m, arg => mixed(m, Object.keys(prov).filter(k => !state.settings.off.includes(k)), arg));
 for (const m of ['playlist', 'artist']) handle(m, (src, ...arg) => pick(src)[m](...arg));
@@ -174,5 +177,6 @@ app.whenReady().then(async () => {
   if (win32) systemPreferences.on('accent-color-changed', relook);
   win.on('closed', () => { W.stop(); app.quit(); });
   win.loadURL('app://ritm/index.html');
+  U.start();
 });
 app.on('window-all-closed', () => app.quit());

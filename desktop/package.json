@@ -1,7 +1,7 @@
 {
  "name": "spotifaz",
  "productName": "spotiFAZ",
- "version": "1.8.0",
+ "version": "1.9.0",
  "description": "Музыкальный плеер в стиле Windows 11",
  "main": "main.js",
  "scripts": {
@@ -42,7 +42,7 @@
    "signAndEditExecutable": true
   },
   "portable": {
-   "artifactName": "spotiFAZ-${version}.exe",
+   "artifactName": "spotiFAZ.exe",
    "unpackDirName": "spotiFAZ-${version}",
    "requestExecutionLevel": "user"
   }

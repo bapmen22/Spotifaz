@@ -160,3 +160,6 @@ input[type=range]::-webkit-slider-thumb{background-image:var(--grad);background-
 .wall-glass #nav{margin:6px 8px 8px}.wall-glass #main{margin:6px 8px 8px 0;overflow:hidden}.wall-glass #lyrics{margin-top:6px}.wall-glass #player{margin:0 8px 8px}
 .blurBox{display:flex;align-items:center;gap:12px}.set .blurBox input{width:220px}.blurBox span{min-width:38px;text-align:right;color:var(--text2);font-variant-numeric:tabular-nums}
 .wall-main .ln,.wall-glass .ln{opacity:.72}.wall-main .ln.now,.wall-glass .ln.now{opacity:1}
+
+/* плашка обновления */
+#upd{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--pop);border:1px solid var(--ctlLine);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;-webkit-app-region:no-drag}

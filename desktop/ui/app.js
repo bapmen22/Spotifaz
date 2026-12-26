@@ -492,7 +492,7 @@ function settings() {
     out.push(box);
   }
   const line = (t, d) => { const s = el('div', 'set'), l = el('div'); l.append(t, el('small', '', d)); s.append(l); return s; };
-  put(...out, el('h3', '', 'О приложении'), line('Тема и цвет', api.mobile ? 'Светлая или тёмная, как в телефоне. Кнопки зелёные, как логотип.' : 'Берутся из Windows и меняются вместе с ней.'), line(api.mobile ? `spotiFAZ ${api.version}` : 'spotiFAZ 1.8.0', (api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.') + ' Тексты песен: LRCLIB. Права на музыку принадлежат её авторам.')); $('view').scrollTop = top;
+  put(...out, el('h3', '', 'О приложении'), line('Тема и цвет', api.mobile ? 'Светлая или тёмная, как в телефоне. Кнопки зелёные, как логотип.' : 'Берутся из Windows и меняются вместе с ней.'), aboutRow()); $('view').scrollTop = top;
 }
 
 /* ---------- что играет на компьютере ---------- */
@@ -512,6 +512,23 @@ api.on_playing(m => {
   if (route.name === 'shazam' && (sig !== was || saw || m.error) && !document.activeElement?.matches('#view input[type=password]')) shazam();
 });
 api.on_find(q => go({ name: 'search', id: q }));
+/* автообновление (только в exe для Windows) */
+let upd = null, updShown = '';
+const updText = () => ({ checking: 'Проверяю, есть ли новая версия…', downloading: `Скачиваю версию ${upd.next}…`, ready: `Версия ${upd.next} уже на месте старой. Перезапустите, чтобы включить её.`, latest: 'У вас последняя версия. Новые ставятся сами.', error: 'Не получилось проверить обновления. Попробую позже.', idle: 'Новые версии ставятся сами.', off: 'Эта копия не обновляется сама.' })[upd.status];
+function onUpdate(u) {
+  upd = u; const small = $('updNote'); if (small) small.textContent = updText();
+  const b = $('updGo'); if (b) b.textContent = u.status === 'ready' ? 'Перезапустить' : 'Проверить обновления';
+  if (u.status !== 'ready' || updShown === u.next) return; updShown = u.next;
+  const bar = el('div'), t = el('span', '', `spotiFAZ обновился до ${u.next}`); bar.id = 'upd'; bar.setAttribute('role', 'status'); $('upd')?.remove();
+  bar.append(t, el('button', 'btn primary', 'Перезапустить', () => api.restart()), el('button', 'btn', 'Позже', () => bar.remove())); document.body.append(bar);
+}
+function aboutRow() {
+  const note = api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.';
+  const s = el('div', 'set'), l = el('div'); l.append(`spotiFAZ ${api.mobile ? api.version : upd?.version || ''}`, el('small', '', note + ' Тексты песен: LRCLIB. Права на музыку принадлежат её авторам.')); s.append(l);
+  if (upd && upd.status !== 'off') { const n = el('small', '', updText()); n.id = 'updNote'; l.append(n); const b = el('button', 'btn', upd.status === 'ready' ? 'Перезапустить' : 'Проверить обновления', () => upd.status === 'ready' ? api.restart() : api.checkUpdate().then(onUpdate).catch(e => toast(e.message))); b.id = 'updGo'; s.append(b); }
+  return s;
+}
+api.on_update?.(onUpdate);
 async function recordPc() {
   const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
   try {
@@ -569,4 +586,4 @@ document.addEventListener('keydown', e => {
 for (const [a, f] of Object.entries({ play: toggle, pause: toggle, previoustrack: prev, nexttrack: next })) navigator.mediaSession.setActionHandler(a, f);
 function showAccount(a) { $('accName').textContent = a?.name || ''; $('accMail').textContent = a?.mail || 'Настройки'; pic($('accPic'), a?.avatar, 'user'); }
 api.onLook(applyLook);
-api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
+api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) onUpdate(d.update); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
