@@ -506,7 +506,7 @@ function fxRows() {
   if (!window.FX || api.mobile) return [];
   const row = (title, note, ctl) => { const s = el('div', 'set'), l = el('div'); l.append(title, el('small', '', note)); s.append(l, ctl); return s; };
   const sw = (label, on, set) => { const i = el('input', 'sw'); i.type = 'checkbox'; i.checked = on; i.setAttribute('role', 'switch'); i.setAttribute('aria-label', label); i.onchange = () => { set(i.checked); save(); paintFx(); settings(); }; return i; };
-  const rows = [el('h3', '', 'Частицы'), row('Частицы на экране', 'Зимой по умолчанию идёт снег.', sw('Частицы на экране', fxOn(), v => S.settings.fxOn = v))];
+  const rows = [el('h3', '', 'Частицы'), row('Частицы на экране', 'Зимой по умолчанию идёт снег. Клавиша F8 включает и выключает.', sw('Частицы на экране', fxOn(), v => S.settings.fxOn = v))];
   if (!fxOn()) return rows;
   const chips = (items, isOn, pickIt) => { const c = el('div', 'chips sizes'); for (const [v, l] of items) { const on = isOn(v), b = el('button', 'chip' + (on ? ' on' : ''), l, () => { pickIt(v); save(); paintFx(); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); } return c; };
   rows.push(row('Что падает', S.settings.fxAuto ? 'Сейчас выбирает настроение песни.' : 'Можно выбрать сразу несколько.', chips(FXNAMES, v => fxTypes().includes(v), v => { const now = fxTypes(), next = now.includes(v) ? now.filter(x => x !== v) : [...now, v]; if (next.length) S.settings.fxTypes = next; S.settings.fxAuto = false; })),
@@ -636,5 +636,8 @@ if (!window.FX || api.mobile) $('moodBtn')?.remove(); else $('moodBtn').onclick 
   const on = !(fxOn() && S.settings.fxAuto); S.settings.fxAuto = on; if (on) S.settings.fxOn = true; save(); paintFx(); if (route.name === 'settings') settings();
   toast(!on ? 'Подбор по настроению выключен' : moodNow && track ? `Настроение: ${moodNow.label}. ${FXNAMES.find(x => x[0] === moodNow.type)[1]}` : 'Включите песню, и частицы подберутся под неё');
 };
+document.addEventListener('keydown', e => { // выключатель частиц, который работает без мыши
+  if (e.key !== 'F8' || !window.FX || api.mobile) return; S.settings.fxOn = !fxOn(); save(); paintFx(); if (route.name === 'settings') settings(); toast(fxOn() ? 'Частицы включены' : 'Частицы выключены');
+});
 api.onLook(applyLook);
 api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) { onUpdate(d.update); if (d.update.updated) hello(d.update.updated); } vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); if (!api.mobile) paintFx(); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });

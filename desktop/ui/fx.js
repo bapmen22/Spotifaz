@@ -8,6 +8,13 @@
     rain: { n: 210, vy: [620, 900], wy: [950, 1300], wx: [380, 520], sway: 0, size: [11, 22] }
   };
   const LEAF = ['#d9822b', '#c4461f', '#e0b23a', '#9c5a24', '#b8321f'];
+  /* снежинка радиусом 1: шесть лучей, у крупных с веточками */
+  const STAR = new Path2D(), FLAKE = new Path2D();
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, c = Math.cos(a), n = Math.sin(a);
+    for (const path of [STAR, FLAKE]) { path.moveTo(0, 0); path.lineTo(c, n); }
+    for (const side of [-.8, .8]) { FLAKE.moveTo(c * .52, n * .52); FLAKE.lineTo(c * .52 + Math.cos(a + side) * .36, n * .52 + Math.sin(a + side) * .36); }
+  }
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   let cv, g, W = 0, H = 0, list = [], types = [], windy = 0, wind = 0, raf = 0, last = 0;
   const owed = {};
@@ -24,9 +31,10 @@
   function draw(p, dark, vx, vy) {
     const s = p.s;
     if (p.type === 'snow') {
-      g.fillStyle = dark ? '#fff' : '#7fa6d6'; g.globalAlpha = .45 + .45 * s / 4.6;
-      g.beginPath(); g.arc(p.x, p.y, s, 0, 6.3); g.fill();
-      g.globalAlpha *= .25; g.beginPath(); g.arc(p.x, p.y, s * 2, 0, 6.3); g.fill();
+      const r = Math.max(4, s * 2); // того же размера, что прежний кружок вместе с ореолом
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a * .5); g.scale(r, r);
+      g.strokeStyle = dark ? '#fff' : '#6a97d1'; g.globalAlpha = .6 + .38 * s / 4.6; g.lineWidth = Math.max(1, r * .15) / r; g.lineCap = 'round';
+      g.stroke(r < 5.5 ? STAR : FLAKE); g.restore();
     } else if (p.type === 'rain') {
       const l = Math.hypot(vx, vy) || 1;
       g.strokeStyle = dark ? '#a9cdf5' : '#3f73b5'; g.globalAlpha = .22 + .3 * (s - 11) / 11; g.lineWidth = 1.2;
