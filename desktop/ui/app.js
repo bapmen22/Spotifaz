@@ -514,13 +514,19 @@ api.on_playing(m => {
 api.on_find(q => go({ name: 'search', id: q }));
 /* автообновление (только в exe для Windows) */
 let upd = null, updShown = '';
-const updText = () => ({ checking: 'Проверяю, есть ли новая версия…', downloading: `Скачиваю версию ${upd.next}…`, ready: `Версия ${upd.next} скачана. Она встанет на место старой, когда вы закроете программу.`, latest: 'У вас последняя версия. Новые ставятся сами.', error: 'Не получилось проверить обновления. Попробую позже.', idle: 'Новые версии ставятся сами.', off: 'Эта копия не обновляется сама.' })[upd.status];
+const updText = () => ({ checking: 'Проверяю, есть ли новая версия…', downloading: `Скачиваю версию ${upd.next}…`, ready: `Версия ${upd.next} скачана. Она встанет на место старой, когда вы закроете программу.`, restarting: `Версия ${upd.next} скачана, перезапускаюсь…`, latest: 'У вас последняя версия. Новые ставятся сами.', error: 'Не получилось проверить обновления. Попробую позже.', idle: 'Новые версии ставятся сами.', off: 'Эта копия не обновляется сама.' })[upd.status];
 function onUpdate(u) {
   upd = u; const small = $('updNote'); if (small) small.textContent = updText();
   const b = $('updGo'); if (b) b.textContent = u.status === 'ready' ? 'Перезапустить' : 'Проверить обновления';
+  if (u.status === 'restarting') toast(`Скачана версия ${u.next}. Перезапускаюсь…`);
   if (u.status !== 'ready' || updShown === u.next) return; updShown = u.next;
   const bar = el('div'), t = el('span', '', `Скачана новая версия ${u.next}`); bar.id = 'upd'; bar.setAttribute('role', 'status'); $('upd')?.remove();
   bar.append(t, el('button', 'btn primary', 'Перезапустить', () => api.restart()), el('button', 'btn', 'Позже', () => bar.remove())); document.body.append(bar);
+}
+async function hello(v) {
+  $('dlgNo').hidden = true;
+  await ask('Программа обновилась', `spotiFAZ обновился до версии ${v}. Приятного пользования!`, null, 'Спасибо');
+  $('dlgNo').hidden = false;
 }
 function aboutRow() {
   const note = api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.';
@@ -586,4 +592,4 @@ document.addEventListener('keydown', e => {
 for (const [a, f] of Object.entries({ play: toggle, pause: toggle, previoustrack: prev, nexttrack: next })) navigator.mediaSession.setActionHandler(a, f);
 function showAccount(a) { $('accName').textContent = a?.name || ''; $('accMail').textContent = a?.mail || 'Настройки'; pic($('accPic'), a?.avatar, 'user'); }
 api.onLook(applyLook);
-api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) onUpdate(d.update); vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
+api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) { onUpdate(d.update); if (d.update.updated) hello(d.update.updated); } vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
