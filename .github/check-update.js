@@ -25,7 +25,9 @@ async function replaced() {
 (async () => {
   // 1. Старая копия сама скачивает, перезапускается и показывает окно.
   start();
-  await replaced();
+  await replaced().catch(async e => { // почему не заменился: что говорит сама старая копия
+    const x = await page().catch(() => null); if (x) console.log('updater state', await x.p.evaluate(() => JSON.stringify(upd))); throw e;
+  });
   const { p, v } = await page(process.env.VERSION);
   await p.waitForSelector('#dlg[open]', { timeout: 30000 });
   console.log('after restart', v, 'window:', await p.locator('#dlgT').innerText(), '|', await p.locator('#dlgP').innerText());
