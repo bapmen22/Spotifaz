@@ -1,0 +1,22 @@
+name: Probe
+on:
+  push:
+    branches: [probe-click]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - shell: pwsh
+        run: |
+          gh release download win-1.10.0-10 -p spotiFAZ.exe -D $env:RUNNER_TEMP
+          cd probe
+          npm install --no-audit --no-fund playwright-core@1.56.1 | Out-Null
+          node click.js
+          Get-Process spotiFAZ* -ErrorAction SilentlyContinue | Stop-Process -Force
