@@ -1,7 +1,7 @@
 name: Собрать IPA
 on:
   push:
-    paths-ignore: ['desktop/**', 'android/**', '.github/check-apk.sh', '.github/workflows/apk.yml', '.gitignore', '.github/check-exe.js', '.github/workflows/exe.yml', '.github/workflows/ipa.yml']
+    paths-ignore: ['desktop/**', 'android/**', '.github/check-apk.sh', '.github/workflows/apk.yml', '.gitignore', '.github/check-exe.js', '.github/workflows/exe.yml', '.github/workflows/ipa.yml', '.github/check-update.js', '.github/workflows/probe.yml', 'probe/**']
   workflow_dispatch:
 permissions:
   contents: write

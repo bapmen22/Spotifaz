@@ -1,0 +1,20 @@
+name: Probe
+on:
+  push:
+    paths: ['probe/**', '.github/workflows/probe.yml']
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          cd $env:RUNNER_TEMP
+          npm install --no-audit --no-fund electron@45.8.2 | Out-Null
+          $env:PROBE = "$env:RUNNER_TEMP/Опыт тут"
+          New-Item -ItemType Directory $env:PROBE | Out-Null
+          $e = (Resolve-Path node_modules/electron/dist/electron.exe).Path
+          Start-Process $e -ArgumentList "$env:GITHUB_WORKSPACE\probe" -Wait
+          Start-Sleep -Seconds 25
+          Get-ChildItem $env:PROBE | ForEach-Object { "RESULT $($_.Name) $(Get-Content $_.FullName)" }
