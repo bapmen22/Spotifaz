@@ -17,7 +17,10 @@
   }
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   let cv, g, W = 0, H = 0, list = [], types = [], windy = 0, wind = 0, raf = 0, last = 0;
-  const owed = {};
+  const owed = {}, born = {};
+  // новая тема в первые секунды летит быстрее, чтобы не ждать, пока первые долетят до низа, потом успокаивается
+  const RUSH = { snow: 6, ash: 8, leaves: 5, rain: 1 };
+  const rush = (type, ms) => types.includes(type) ? 1 + (RUSH[type] - 1) * Math.exp(-(ms - born[type]) / 2000) : RUSH[type] > 1 ? 3 : 1; // старая тема тоже уходит быстрее
 
   function size() {
     if (!cv) return; const k = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
@@ -55,16 +58,17 @@
   function frame(ms) {
     const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms;
     wind += (windy - wind) * Math.min(1, dt * .9);
-    const area = Math.min(1.6, Math.max(.45, W * H / 1.5e6));
+    const area = Math.min(1.6, Math.max(.45, W * H / 1.5e6)), boost = {};
+    for (const type in TYPES) boost[type] = rush(type, ms);
     for (const type of types) { // сколько появляется в секунду, чтобы на экране было примерно n штук
       const t = TYPES[type], speed = (t.vy[0] + t.vy[1]) / 2 * (1 - wind) + (t.wy[0] + t.wy[1]) / 2 * wind;
-      owed[type] = Math.min(3, (owed[type] || 0) + dt * t.n * area * (1 + wind * .3) / Math.sqrt(types.length) * speed / H);
+      owed[type] = Math.min(3, (owed[type] || 0) + dt * t.n * area * (1 + wind * .3) / Math.sqrt(types.length) * speed * boost[type] / H);
       while (owed[type] >= 1 && list.length < 900) { list.push(make(type)); owed[type]--; }
     }
     const dark = document.documentElement.classList.contains('dark'), time = ms / 1000;
     g.clearRect(0, 0, W, H);
     list = list.filter(p => {
-      const vy = p.vy + (p.wy - p.vy) * wind, vx = p.wx * wind + Math.sin(time * p.f + p.ph) * p.sway * (1 - wind * .5);
+      const vy = (p.vy + (p.wy - p.vy) * wind) * boost[p.type], vx = p.wx * wind + Math.sin(time * p.f + p.ph) * p.sway * (1 - wind * .5);
       p.x += vx * dt; p.y += vy * dt; p.a += p.va * dt * (1 + wind * 2);
       if (p.y > H + 30 || p.x > W + 30) return false;
       draw(p, dark, vx, vy); return true;
@@ -73,7 +77,8 @@
     raf = list.length || types.length ? requestAnimationFrame(frame) : 0;
   }
   function set(next, mode) {
-    types = next.filter(t => TYPES[t]); windy = mode === 'wind' ? 1 : 0;
+    const before = types; types = next.filter(t => TYPES[t]); windy = mode === 'wind' ? 1 : 0;
+    for (const t of types) if (!before.includes(t)) born[t] = performance.now();
     if (!cv) {
       if (!types.length) return;
       cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); g = cv.getContext('2d'); size(); addEventListener('resize', size); wind = windy;

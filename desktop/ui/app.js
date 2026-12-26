@@ -488,7 +488,7 @@ function paintFx() {
 /* Настроение уточняется по мере того, как появляются текст и темп. */
 function moodFor(t, more = {}) {
   if (!window.FX || !t) return;
-  if (!moodData || !same(moodData.t, t)) { moodData = { t, hits: 0, since: 0, played: 0 }; clearTimeout(moodT); moodT = setTimeout(() => decide(true), 14000); }
+  if (!moodData || !same(moodData.t, t)) { moodData = { t, hits: 0, since: 0, played: 0 }; clearTimeout(moodT); moodT = setTimeout(() => decide(true), 6000); }
   Object.assign(moodData, more); decide('fast' in more);
 }
 function decide(final) {
@@ -497,10 +497,10 @@ function decide(final) {
   const changed = moodNow?.type !== m.type || moodNow?.mood !== m.mood; moodNow = m; paintFx();
   if (changed && fxOn() && S.settings.fxAuto) toast(`Настроение: ${m.label}. ${FXNAMES.find(x => x[0] === m.type)[1]} ${m.mode === 'wind' ? 'с ветром' : 'без ветра'}`);
 }
-/* темп: сколько ударов баса за первые 12 секунд звучания */
+/* темп: сколько ударов баса за первые 5 секунд звучания */
 function moodBeat(dt, isHit) {
   const d = moodData; if (!d || d.fast != null || !track || !same(d.t, track)) return;
-  d.played += dt; if (isHit) d.hits++; if (d.played > 12000) moodFor(d.t, { fast: d.hits / (d.played / 1000) > 2.05 });
+  d.played += dt; if (isHit) d.hits++; if (d.played > 5000) moodFor(d.t, { fast: d.hits / (d.played / 1000) > 2.05 });
 }
 function fxRows() {
   if (!window.FX || api.mobile) return [];
