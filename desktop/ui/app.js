@@ -100,21 +100,32 @@ async function draw() {
     try { const d = await fn(); if (id === viewId) { enter = 1; show(d); } }
     catch (e) { if (id === viewId) put(...(title ? [el('h1', '', title)] : []), message('Не получилось загрузить', e.message, /Client ID|ключ/.test(e.message) ? 'Открыть настройки' : 'Повторить', () => /Client ID|ключ/.test(e.message) ? go({ name: 'settings' }) : draw())); }
   };
-  const feed = title => d => {
-    const out = [el('h1', '', title)];
-    const has = Object.keys(SRC).filter(s => [...d.tracks, ...d.playlists].some(x => x.source === s)); if (!has.includes(filter)) filter = '';
-    if (has.length > 1) { const f = el('div', 'chips'); for (const s of ['', ...has]) { const b = el('button', 'chip' + (s === filter ? ' on' : ''), null, () => { filter = s; feed(title)(d); $('view').querySelectorAll('.tr,.cards').forEach((x, i) => i < 14 && rise(x, 10, 220)); }); if (s) b.append(svg(s)); b.append(s ? SRC[s] : 'Все'); b.setAttribute('aria-pressed', s === filter); f.append(b); } out.push(f); }
+  const feed = (title, find) => d => {
+    const out = [el('h1', '', title)], n = s => [...d.tracks, ...d.playlists].filter(x => x.source === s).length, again = () => { feed(title, find)(d); $('view').querySelectorAll('.tr,.cards').forEach((x, i) => i < 14 && rise(x, 10, 220)); };
+    // В поиске видны все включённые источники, даже пустые, и выбор помнится для следующих запросов.
+    const has = Object.keys(SRC).filter(s => find ? keys[s] && !S.settings.off.includes(s) || n(s) : n(s)); if (find) filter = S.settings.findIn || ''; if (!has.includes(filter)) filter = '';
+    const by = find && !filter && has.filter(n).length > 1 && !!S.settings.findBy;
+    if (has.length > 1) {
+      const f = el('div', 'chips');
+      for (const s of ['', ...has]) { const b = el('button', 'chip' + (s === filter ? ' on' : '') + (s && !n(s) ? ' none' : ''), null, () => { filter = s; if (find) { S.settings.findIn = s; save(); } again(); }); if (s) b.append(svg(s)); b.append(s ? SRC[s] : 'Все'); if (find && s) b.append(el('small', '', n(s))); b.setAttribute('aria-pressed', s === filter); f.append(b); }
+      out.push(f);
+      if (find && !filter && has.filter(n).length > 1) { const w = el('div', 'sortBy'); w.append(el('span', '', 'Порядок:')); for (const [v, l] of [[false, 'Вперемешку'], [true, 'По источникам']]) { const b = el('button', 'link' + (v === by ? ' on' : ''), l, () => { S.settings.findBy = v; save(); again(); }); b.setAttribute('aria-pressed', v === by); w.append(b); } out.push(w); }
+    }
     for (const p of d.problems || []) out.push(el('p', 'note', p));
-    const all = d; d = filter ? { ...d, tracks: d.tracks.filter(t => t.source === filter), playlists: d.playlists.filter(t => t.source === filter) } : d;
-    if (d.tracks.length && api.mobile) out.push(el('h3', '', 'Песни'), ...table(d.tracks.slice(0, 40)));
-    if (d.playlists.length) { const c = el('div', 'cards'); c.append(...d.playlists.map(card)); out.push(el('h3', '', 'Альбомы и плейлисты'), c); }
-    if (d.tracks.length && !api.mobile) out.push(el('h3', '', 'Песни'), ...table(d.tracks));
-    if (!d.playlists.length && !d.tracks.length) out.push(message('Ничего не нашлось', 'Попробуйте другой запрос или подключите ещё источники в настройках.', 'Открыть настройки', () => go({ name: 'settings' })));
-    put(...out); d = all;
+    const only = s => ({ tracks: d.tracks.filter(t => t.source === s), playlists: d.playlists.filter(t => t.source === s) });
+    const part = x => {
+      if (x.tracks.length && api.mobile) out.push(el('h3', '', 'Песни'), ...table(x.tracks.slice(0, 40)));
+      if (x.playlists.length) { const c = el('div', 'cards'); c.append(...x.playlists.map(card)); out.push(el('h3', '', 'Альбомы и плейлисты'), c); }
+      if (x.tracks.length && !api.mobile) out.push(el('h3', '', 'Песни'), ...table(x.tracks));
+    };
+    if (by) for (const s of has.filter(n)) { const h = el('h2', 'srcHead'); h.append(svg(s), SRC[s]); out.push(h); part(only(s)); } else part(filter ? only(filter) : d);
+    if (filter && !n(filter)) out.push(message(`В ${SRC[filter]} ничего не нашлось`, 'Попробуйте другой запрос или посмотрите во всех источниках.', 'Показать все', () => { filter = ''; if (find) { S.settings.findIn = ''; save(); } again(); }));
+    else if (!d.playlists.length && !d.tracks.length) out.push(message('Ничего не нашлось', 'Попробуйте другой запрос или подключите ещё источники в настройках.', 'Открыть настройки', () => go({ name: 'settings' })));
+    put(...out);
   };
   if (r.name === 'home') return load('Сейчас слушают', () => api.home(), feed('Сейчас слушают'));
   if (r.name === 'genre') { const g = GENRES.find(x => x[0] === r.id); return load(g[1], () => api.genre(g[0]), feed(g[1])); }
-  if (r.name === 'search') return load(`Поиск: ${r.id}`, () => api.search(r.id), feed(`Поиск: ${r.id}`));
+  if (r.name === 'search') return load(`Поиск: ${r.id}`, () => api.search(r.id), feed(`Поиск: ${r.id}`, true));
   if (r.name === 'liked') return album({ kind: 'Плейлист', title: 'Любимые песни', tracks: S.liked, icon: 'heartF', empty: 'Нажмите на сердечко у песни, и она появится здесь.' });
   if (r.name === 'history') return history();
   if (r.name === 'shazam') return shazam();
@@ -416,13 +427,17 @@ function sizeRow() {
   for (const z of [.8, .9, 1, 1.1, 1.25, 1.4]) { const on = Math.abs((S.settings.zoom || 1) - z) < .01, b = el('button', 'chip' + (on ? ' on' : ''), Math.round(z * 100) + '%', async () => { S.settings.zoom = z; save(); await setZoom(z); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); }
   s.append(l, c); return s;
 }
+function pinRow() {
+  const s = el('div', 'set'), l = el('div'), c = el('div', 'chips sizes'); l.append('Добавить на главный экран', el('small', '', 'Обложка, пауза и полоса времени. На большом ещё четыре недавние песни.'));
+  c.append(el('button', 'chip', 'Большой', () => api.pin(true)), el('button', 'chip', 'Маленький', () => api.pin(false))); s.append(l, c); return s;
+}
 function fadeRow() {
   const s = el('div', 'set'), l = el('div'), c = el('div', 'chips sizes'); l.append('Плавный переход между песнями', el('small', '', 'Следующая песня вступает до конца текущей и постепенно становится громче. Видео YouTube и Spotify переключаются как обычно.'));
   for (const v of [0, 5, 10, 15]) { const on = fadeLen() === v, b = el('button', 'chip' + (on ? ' on' : ''), v ? `${v} с` : 'Выкл', () => { S.settings.fade = v; save(); if (!v) cutMix(); api.fade?.(v); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); }
   s.append(l, c); return s;
 }
 function settings() {
-  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), ...(api.mobile && !api.ios ? [] : [el('h3', '', 'Звук'), fadeRow()]), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), sizeRow()]), el('h3', '', 'Источники музыки')];
+  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), el('h3', '', 'Звук'), fadeRow(), ...(api.pin ? [el('h3', '', 'Виджет'), pinRow()] : []), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), sizeRow()]), el('h3', '', 'Источники музыки')];
   for (const [s, c] of Object.entries(CONNECT)) {
     if (!(s in keys)) continue;
     const box = el('div', 'set'), info = el('div'), on = keys[s]; info.append(named('srcName', s, SRC[s]), el('small', '', c.about)); box.append(info);
@@ -440,7 +455,7 @@ function settings() {
     out.push(box);
   }
   const line = (t, d) => { const s = el('div', 'set'), l = el('div'); l.append(t, el('small', '', d)); s.append(l); return s; };
-  put(...out, el('h3', '', 'О приложении'), line('Тема и цвет', api.mobile ? 'Светлая или тёмная, как в телефоне. Кнопки зелёные, как логотип.' : 'Берутся из Windows и меняются вместе с ней.'), line(api.mobile ? `spotiFAZ ${api.version || '1.1 для Android'}` : 'spotiFAZ 1.6.0', (api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.') + ' Тексты песен: LRCLIB. Права на музыку принадлежат её авторам.')); $('view').scrollTop = top;
+  put(...out, el('h3', '', 'О приложении'), line('Тема и цвет', api.mobile ? 'Светлая или тёмная, как в телефоне. Кнопки зелёные, как логотип.' : 'Берутся из Windows и меняются вместе с ней.'), line(api.mobile ? `spotiFAZ ${api.version}` : 'spotiFAZ 1.7.0', (api.mobile ? 'Ключи хранятся в закрытой папке приложения на телефоне.' : 'Ключи хранятся на этом компьютере в зашифрованном виде.') + ' Тексты песен: LRCLIB. Права на музыку принадлежат её авторам.')); $('view').scrollTop = top;
 }
 
 /* ---------- что играет на компьютере ---------- */

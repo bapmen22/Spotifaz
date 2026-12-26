@@ -125,3 +125,8 @@ dialog{opacity:0;transform:scale(.94);transition:opacity .2s,transform .24s cubi
 dialog::backdrop{opacity:0;transition:opacity .24s,overlay .24s allow-discrete,display .24s allow-discrete}dialog[open]::backdrop{opacity:1}
 @starting-style{#lyrics{margin-right:-348px;opacity:0;transform:translateX(30px)}#banner{max-height:0;opacity:0;padding-top:0;padding-bottom:0}#menu{opacity:0;transform:scale(.94) translateY(-6px)}#toast{opacity:0;transform:translateY(16px)}dialog[open]{opacity:0;transform:scale(.94)}dialog[open]::backdrop{opacity:0}}
 @media(prefers-reduced-motion:reduce){dialog::backdrop{transition:none!important}}
+
+/* источники в поиске */
+.chip small{font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}.chip.none:not(.on){opacity:.5}
+.sortBy{display:flex;align-items:center;gap:12px;margin:-2px 0 10px;color:var(--text2);font-size:13px}.sortBy .link{margin:0;padding:4px 0;color:var(--text2)}.sortBy .link.on{color:var(--accent);font-weight:600}
+.srcHead{display:flex;align-items:center;gap:9px;margin:22px 0 4px;font-size:20px;font-weight:600}.srcHead svg{width:22px;height:22px}.sortBy+.srcHead{margin-top:10px}
