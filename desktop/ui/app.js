@@ -228,7 +228,7 @@ function graph() {
 function beat(ms) {
   const dt = Math.min(100, ms - beatAt); beatAt = ms; pulse *= Math.exp(-dt / 170); let k = 0;
   if (track && !paused() && !calm.matches) {
-    if (E === 'audio' && an) { an.getFloatTimeDomainData(buf); let e = 0; for (const x of buf) e += x * x; e = Math.sqrt(e / buf.length); if (e > .012 && e > base * 1.25 && ms - hit > 230) { hit = ms; pulse = 1; } base += (e - base) * Math.min(1, dt / 450); k = pulse; }
+    if (E === 'audio' && an) { an.getFloatTimeDomainData(buf); let e = 0; for (const x of buf) e += x * x; e = Math.sqrt(e / buf.length); if (e > .012 && e > base * 1.25 && ms - hit > 230) { hit = ms; pulse = 1; } moodBeat(dt, hit === ms); base += (e - base) * Math.min(1, dt / 450); k = pulse; }
     else if (E === 'audio' && api.beatAlive?.()) k = pulse;
     else if (E !== 'audio' || api.mobile) k = .3 + .3 * Math.sin(now() * Math.PI);
   }
@@ -390,9 +390,10 @@ function drawLyrics() {
   b.replaceChildren(...top, ...lyEls, other); move(b, { opacity: 0 }, 350); lyScroll = 0; lyNow = -2; tick();
 }
 async function loadLyrics(t) {
+  moodFor(t);
   const id = playId; ly = null; lyData = null; lyEls = []; drawTools(false); $('kara').hidden = true; $('lyBody').classList.remove('kar'); lyNow = -1; $('lyBody').replaceChildren(el('p', 'note', 'Ищу текст…')); $('lyBody').scrollTop = 0;
   let r; try { r = await api.lyrics(t, S.lyrics[lyKey(t)]); } catch (e) { r = { kind: 'error', text: e.message }; }
-  if (id !== playId && !same(t, track)) return; const b = $('lyBody'), guess = r.guess || `${t.artist.name} ${t.title}`;
+  if (id !== playId && !same(t, track)) return; moodFor(t, { text: (r.lines || []).map(l => l.text).join(' ') }); const b = $('lyBody'), guess = r.guess || `${t.artist.name} ${t.title}`;
   if ((r.kind === 'synced' || r.kind === 'plain') && r.lines.some(l => l.text)) { lyData = { ...r, t, guess }; drawLyrics(); }
   else if (r.kind === 'error') b.replaceChildren(el('p', 'note', `Не удалось загрузить текст. ${r.text}`), el('button', 'btn', 'Повторить', () => loadLyrics(t)));
   else lyFind(t, guess, r.kind === 'instrumental' ? 'Это инструментальная композиция, слов нет.' : 'Автоматически текст не нашёлся. Попробуйте другое название или вставьте свой текст.');
@@ -473,8 +474,48 @@ function wallRows() {
   rows.push(row('Где видно фото', 'Только за списком музыки или за всеми панелями, как за стеклом.', modes), row('Размытие', 'Насколько сильно размыть фото.', box));
   return rows;
 }
+/* частицы: по умолчанию зимой идёт снег */
+const FXNAMES = [['snow', 'Снег'], ['ash', 'Пепел'], ['leaves', 'Листья'], ['rain', 'Дождь']];
+const winter = () => [11, 0, 1].includes(new Date().getMonth());
+const fxOn = () => S.settings.fxOn ?? winter(), fxTypes = () => S.settings.fxTypes?.length ? S.settings.fxTypes : ['snow'];
+let moodNow = null, moodData = null, moodT = 0;
+function paintFx() {
+  if (!window.FX) return; const auto = fxOn() && S.settings.fxAuto, m = auto && moodNow;
+  FX.set(!fxOn() ? [] : m ? [m.type] : fxTypes(), m ? m.mode : S.settings.fxMode || 'calm');
+  const b = $('moodBtn'); if (!b) return; b.classList.toggle('on', !!auto); b.setAttribute('aria-pressed', !!auto);
+  b.title = !auto ? 'Частицы под настроение песни' : m ? `Настроение: ${m.label}. Нажмите, чтобы выключить подбор` : 'Подбор по настроению включён';
+}
+/* Настроение уточняется по мере того, как появляются текст и темп. */
+function moodFor(t, more = {}) {
+  if (!window.FX || !t) return;
+  if (!moodData || !same(moodData.t, t)) { moodData = { t, hits: 0, since: 0, played: 0 }; clearTimeout(moodT); moodT = setTimeout(() => decide(true), 14000); }
+  Object.assign(moodData, more); decide('fast' in more);
+}
+function decide(final) {
+  if (!moodData || !S) return; const { t, text, fast } = moodData, m = FX.mood({ title: t.title, genre: t.genre, text, fast, winter: winter() });
+  if (!m.sure && !final) return; // пока не за что зацепиться, оставляем прежнее
+  const changed = moodNow?.type !== m.type || moodNow?.mood !== m.mood; moodNow = m; paintFx();
+  if (changed && fxOn() && S.settings.fxAuto) toast(`Настроение: ${m.label}. ${FXNAMES.find(x => x[0] === m.type)[1]} ${m.mode === 'wind' ? 'с ветром' : 'без ветра'}`);
+}
+/* темп: сколько ударов баса за первые 12 секунд звучания */
+function moodBeat(dt, isHit) {
+  const d = moodData; if (!d || d.fast != null || !track || !same(d.t, track)) return;
+  d.played += dt; if (isHit) d.hits++; if (d.played > 12000) moodFor(d.t, { fast: d.hits / (d.played / 1000) > 2.05 });
+}
+function fxRows() {
+  if (!window.FX || api.mobile) return [];
+  const row = (title, note, ctl) => { const s = el('div', 'set'), l = el('div'); l.append(title, el('small', '', note)); s.append(l, ctl); return s; };
+  const sw = (label, on, set) => { const i = el('input', 'sw'); i.type = 'checkbox'; i.checked = on; i.setAttribute('role', 'switch'); i.setAttribute('aria-label', label); i.onchange = () => { set(i.checked); save(); paintFx(); settings(); }; return i; };
+  const rows = [el('h3', '', 'Частицы'), row('Частицы на экране', 'Зимой по умолчанию идёт снег.', sw('Частицы на экране', fxOn(), v => S.settings.fxOn = v))];
+  if (!fxOn()) return rows;
+  const chips = (items, isOn, pickIt) => { const c = el('div', 'chips sizes'); for (const [v, l] of items) { const on = isOn(v), b = el('button', 'chip' + (on ? ' on' : ''), l, () => { pickIt(v); save(); paintFx(); settings(); }); b.setAttribute('aria-pressed', on); c.append(b); } return c; };
+  rows.push(row('Что падает', S.settings.fxAuto ? 'Сейчас выбирает настроение песни.' : 'Можно выбрать сразу несколько.', chips(FXNAMES, v => fxTypes().includes(v), v => { const now = fxTypes(), next = now.includes(v) ? now.filter(x => x !== v) : [...now, v]; if (next.length) S.settings.fxTypes = next; S.settings.fxAuto = false; })),
+    row('Как падает', 'Спокойно кружится или быстро несётся по ветру.', chips([['calm', 'Спокойно'], ['wind', 'С ветром']], v => (S.settings.fxMode || 'calm') === v, v => { S.settings.fxMode = v; S.settings.fxAuto = false; })),
+    row('Под настроение песни', 'Угадывает по названию, тексту, жанру и темпу, поэтому иногда ошибается.', sw('Под настроение песни', !!S.settings.fxAuto, v => S.settings.fxAuto = v)));
+  return rows;
+}
 function settings() {
-  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), el('h3', '', 'Звук'), fadeRow(), ...(api.pin ? [el('h3', '', 'Виджет'), pinRow()] : []), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), ...wallRows(), sizeRow()]), el('h3', '', 'Источники музыки')];
+  const top = $('view').scrollTop, out = [el('h1', '', 'Настройки'), el('h3', '', 'Звук'), fadeRow(), ...(api.pin ? [el('h3', '', 'Виджет'), pinRow()] : []), ...(api.mobile ? [] : [el('h3', '', 'Оформление'), ...wallRows(), sizeRow()]), ...fxRows(), el('h3', '', 'Источники музыки')];
   for (const [s, c] of Object.entries(CONNECT)) {
     if (!(s in keys)) continue;
     const box = el('div', 'set'), info = el('div'), on = keys[s]; info.append(named('srcName', s, SRC[s]), el('small', '', c.about)); box.append(info);
@@ -591,5 +632,9 @@ document.addEventListener('keydown', e => {
 });
 for (const [a, f] of Object.entries({ play: toggle, pause: toggle, previoustrack: prev, nexttrack: next })) navigator.mediaSession.setActionHandler(a, f);
 function showAccount(a) { $('accName').textContent = a?.name || ''; $('accMail').textContent = a?.mail || 'Настройки'; pic($('accPic'), a?.avatar, 'user'); }
+if (!window.FX || api.mobile) $('moodBtn')?.remove(); else $('moodBtn').onclick = () => {
+  const on = !(fxOn() && S.settings.fxAuto); S.settings.fxAuto = on; if (on) S.settings.fxOn = true; save(); paintFx(); if (route.name === 'settings') settings();
+  toast(!on ? 'Подбор по настроению выключен' : moodNow && track ? `Настроение: ${moodNow.label}. ${FXNAMES.find(x => x[0] === moodNow.type)[1]}` : 'Включите песню, и частицы подберутся под неё');
+};
 api.onLook(applyLook);
-api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) { onUpdate(d.update); if (d.update.updated) hello(d.update.updated); } vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });
+api.init().then(d => { S = d.state; keys = d.keys; port = d.port; applyLook(d.look); if (d.update) { onUpdate(d.update); if (d.update.updated) hello(d.update.updated); } vol(S.settings.volume); showAccount(S.account); setZoom(S.settings.zoom || 1); if (S.settings.sz) api.watch(true).catch(() => {}); if (!api.mobile) wallIO('readonly', s => s.get('photo')).then(b => { if (b) { setWall(b); if (route.name === 'settings') settings(); } }).catch(() => {}); go({ name: 'home' }); if (!api.mobile) paintFx(); api.fade?.(fadeLen()); api.started?.(); api.account().then(a => { S.account = a; showAccount(a); save(); }); });

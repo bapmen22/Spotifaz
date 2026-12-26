@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><title>spotiFAZ</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; media-src https: http: blob:; connect-src https: http:; worker-src blob:; frame-src http://127.0.0.1:*">
-<link rel="stylesheet" href="style.css?v=192"></head>
+<link rel="stylesheet" href="style.css?v=1100"></head>
 <body>
 <header id="titlebar">
   <button id="back" class="icon" title="Назад" aria-label="Назад" disabled></button><img class="logo" src="icon.png?v=190" alt=""><span class="app">spotiFAZ</span>
@@ -42,11 +42,11 @@
     </div>
     <div id="seekRow"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Позиция в песне" disabled><span id="dur">0:00</span></div>
   </div>
-  <div id="pRight"><button id="mute" class="icon" title="Выключить звук" aria-label="Выключить звук"></button><input id="vol" type="range" min="0" max="100" aria-label="Громкость"></div>
+  <div id="pRight"><button id="moodBtn" class="icon" aria-pressed="false" title="Частицы под настроение песни" aria-label="Частицы под настроение песни"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></button><button id="mute" class="icon" title="Выключить звук" aria-label="Выключить звук"></button><input id="vol" type="range" min="0" max="100" aria-label="Громкость"></div>
 </footer>
 <div id="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><p id="dlgP"></p><input id="dlgI" type="text" maxlength="80"><div class="row"><button id="dlgOk" value="ok" class="primary"></button><button value="no" type="button" id="dlgNo">Отмена</button></div></form></dialog>
 <audio id="audio" preload="auto"></audio>
-<script src="hls.js"></script><script src="app.js?v=192"></script>
+<script src="hls.js"></script><script src="fx.js?v=1100"></script><script src="app.js?v=1100"></script>
 </body></html>
